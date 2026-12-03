@@ -154,7 +154,11 @@
     }
     #printCanvas { display: block; width: 6.67in; height: 4.55in; }
   }
+  .paper-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .paper-row .seg { min-width: 300px; }
 </style>
+<!-- Page size for printing; rewritten by the app when the paper option changes -->
+<style id="pageStyle"></style>
 </head>
 <body>
 <div class="app">
@@ -253,10 +257,17 @@
       <button class="btn" id="pdfBtn" type="button">Download PDF</button>
       <button class="btn" id="clearBtn2" type="button">Clear message</button>
     </div>
+    <div class="paper-row">
+      <span>Paper</span>
+      <div class="seg" id="paperSeg">
+        <button type="button" data-v="card">Card size</button>
+        <button type="button" data-v="letter">Letter + cut marks</button>
+      </div>
+    </div>
     <div class="card-wrap">
       <canvas id="cardCanvas" width="2001" height="1365" aria-label="Card preview"></canvas>
     </div>
-    <div class="size-label">Print settings: Margins <b>None</b> · Scale <b>100%</b> (Actual size)</div>
+    <div class="size-label" id="sizeLabel"></div>
   </main>
 </div>
 
@@ -278,6 +289,11 @@
   const H = Math.round(CARD_H_IN * DPI); // 1365
   const PT = DPI / 72;                   // pixels per point at 300 DPI
   const PREF_KEY = 'cardmaker.prefs.v1';
+  // Letter sheet with crop marks for a paper cutter
+  const LETTER_W_IN = 8.5, LETTER_H_IN = 11;
+  const BLEED_IN = 0.0625;   // background extends 1/16 in past the cut so a slightly-off cut leaves no white edge
+  const MARK_GAP_IN = 0.125; // gap between the card edge and the cut marks
+  const MARK_EDGE_IN = 0.25; // marks stop this far from the paper edge (printer safe area)
 
   const FONTS = [
     { name: 'Great Vibes',        css: '"Great Vibes", cursive',          kind: 'Script' },
@@ -294,7 +310,7 @@
   const COLORS = ['#2b2522', '#000000', '#5a3e36', '#8a1c3b', '#b0475f', '#1d2b4f', '#2f5d3a', '#b8913a', '#e2c27a', '#ffffff'];
 
   const DEFAULTS = {
-    bg: 'builtin:cream-gold', fit: 'cover',
+    bg: 'builtin:cream-gold', fit: 'cover', paper: 'card',
     font: 'Great Vibes', bold: false, italic: false, size: 22, color: '#2b2522',
     align: 'center', x: 50, y: 50, width: 78, lineHeight: 1.3
   };
@@ -373,14 +389,14 @@
   function loadPrefs() {
     try {
       const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-      ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit'].forEach(k => { if (p[k] !== undefined) state[k] = p[k]; });
+      ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit', 'paper'].forEach(k => { if (p[k] !== undefined) state[k] = p[k]; });
     } catch (e) { /* storage unavailable: use defaults */ }
   }
   function savePrefs() {
     try {
       localStorage.setItem(PREF_KEY, JSON.stringify({
         font: state.font, size: state.size, color: state.color,
-        bold: state.bold, italic: state.italic, bg: state.bg, fit: state.fit
+        bold: state.bold, italic: state.italic, bg: state.bg, fit: state.fit, paper: state.paper
       }));
     } catch (e) { /* ignore */ }
   }
@@ -775,6 +791,9 @@
     document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => {
       state.align = b.dataset.v; setSeg('alignSeg', state.align); render();
     }));
+    document.querySelectorAll('#paperSeg button').forEach(b => b.addEventListener('click', () => {
+      state.paper = b.dataset.v; applyPaper(); savePrefs();
+    }));
     document.querySelectorAll('#fitSeg button').forEach(b => b.addEventListener('click', () => {
       state.fit = b.dataset.v; setSeg('fitSeg', state.fit); savePrefs(); render();
     }));
@@ -840,18 +859,77 @@
     syncControls(); savePrefs(); render();
   }
 
+  // ===================== Paper: card size or Letter sheet with cut marks =====================
+  function sheetSize() {
+    return state.paper === 'letter'
+      ? { wIn: LETTER_W_IN, hIn: LETTER_H_IN }
+      : { wIn: CARD_W_IN, hIn: CARD_H_IN };
+  }
+  function applyPaper() {
+    const { wIn, hIn } = sheetSize();
+    $('pageStyle').textContent =
+      `@page { size: ${wIn}in ${hIn}in; margin: 0; }
+       @media print {
+         html, body { width: ${wIn}in; height: ${hIn}in; }
+         #printArea, #printCanvas { width: ${wIn}in; height: ${hIn}in; }
+       }`;
+    const pc = $('printCanvas');
+    pc.width = Math.round(wIn * DPI); pc.height = Math.round(hIn * DPI);
+    setSeg('paperSeg', state.paper);
+    $('sizeLabel').innerHTML = state.paper === 'letter'
+      ? 'Prints on <b>Letter</b> paper with cut marks · Margins <b>None</b> · Scale <b>100%</b> · cut along the marks'
+      : 'Print settings: Margins <b>None</b> · Scale <b>100%</b> (Actual size)';
+  }
+
+  // Draws the finished card onto the print sheet. For Letter: centred card, bleed and cut marks.
+  function drawSheet(sc, card) {
+    const sw = sc.canvas.width, sh = sc.canvas.height;
+    sc.fillStyle = '#ffffff'; sc.fillRect(0, 0, sw, sh);
+    if (state.paper !== 'letter') { sc.drawImage(card, 0, 0, sw, sh); return; }
+    const x0 = (LETTER_W_IN - CARD_W_IN) / 2 * DPI, y0 = (LETTER_H_IN - CARD_H_IN) / 2 * DPI;
+    const x1 = x0 + W, y1 = y0 + H;
+    const b = BLEED_IN * DPI;
+    // Bleed: stretch the card's outer pixels outwards
+    sc.drawImage(card, 0, 0, W, 1, x0, y0 - b, W, b);          // top
+    sc.drawImage(card, 0, H - 1, W, 1, x0, y1, W, b);          // bottom
+    sc.drawImage(card, 0, 0, 1, H, x0 - b, y0, b, H);          // left
+    sc.drawImage(card, W - 1, 0, 1, H, x1, y0, b, H);          // right
+    sc.drawImage(card, 0, 0, 1, 1, x0 - b, y0 - b, b, b);      // corners
+    sc.drawImage(card, W - 1, 0, 1, 1, x1, y0 - b, b, b);
+    sc.drawImage(card, 0, H - 1, 1, 1, x0 - b, y1, b, b);
+    sc.drawImage(card, W - 1, H - 1, 1, 1, x1, y1, b, b);
+    sc.drawImage(card, x0, y0);
+    // Cut marks: lines extending each card edge out towards the paper edges
+    const g = MARK_GAP_IN * DPI, e = MARK_EDGE_IN * DPI;
+    sc.strokeStyle = '#000000'; sc.lineWidth = 2;
+    sc.beginPath();
+    for (const y of [y0, y1]) {            // horizontal cut lines (left & right sides)
+      sc.moveTo(e, y); sc.lineTo(x0 - g, y);
+      sc.moveTo(x1 + g, y); sc.lineTo(sw - e, y);
+    }
+    for (const x of [x0, x1]) {            // vertical cut lines (top & bottom)
+      sc.moveTo(x, e); sc.lineTo(x, y0 - g);
+      sc.moveTo(x, y1 + g); sc.lineTo(x, sh - e);
+    }
+    sc.stroke();
+    sc.fillStyle = '#9a9a9a';
+    sc.font = '28px Arial, sans-serif'; sc.textAlign = 'center'; sc.textBaseline = 'alphabetic';
+    sc.fillText('Cut on the lines · card 6.67 × 4.55 in', sw / 2, sh - e - 10);
+  }
+
   // ===================== Print =====================
   async function copyToPrintCanvasAsync() {
     const { canvas: clean } = await renderClean();
-    const pc = $('printCanvas');
-    pc.getContext('2d').drawImage(clean, 0, 0);
+    drawSheet($('printCanvas').getContext('2d'), clean);
   }
   function copyToPrintCanvas() {
     // Synchronous best-effort copy (used by Ctrl/Cmd+P). Uses the current preview without guides.
-    const pc = $('printCanvas').getContext('2d');
+    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+    const tc = tmp.getContext('2d');
     const cached = state.bg.startsWith('builtin:') ? null : imageCache.get(state.bg);
-    drawBackground(pc, cached);
-    drawText(pc, false);
+    drawBackground(tc, cached);
+    drawText(tc, false);
+    drawSheet($('printCanvas').getContext('2d'), tmp);
   }
   async function doPrint() {
     await document.fonts.ready;
@@ -859,32 +937,37 @@
     window.print();
   }
 
-  // ===================== PDF (exact 6.67 x 4.55 in) =====================
+  // ===================== PDF (exact card size, or Letter with cut marks) =====================
   async function doPDF() {
     if (!window.jspdf || !window.jspdf.jsPDF) {
       alert('The PDF tool could not load. Check your internet connection and try again.');
       return;
     }
     await document.fonts.ready;
-    const { canvas: clean, tainted } = await renderClean();
+    const { canvas: clean } = await renderClean();
+    const { wIn, hIn } = sheetSize();
+    const sheet = document.createElement('canvas');
+    sheet.width = Math.round(wIn * DPI); sheet.height = Math.round(hIn * DPI);
+    drawSheet(sheet.getContext('2d'), clean);
     let dataUrl;
     try {
-      dataUrl = clean.toDataURL('image/jpeg', 0.95);
+      dataUrl = sheet.toDataURL('image/jpeg', 0.95);
     } catch (e) {
       alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
       return;
     }
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'landscape', unit: 'in', format: [CARD_W_IN, CARD_H_IN], compress: true });
-    doc.addImage(dataUrl, 'JPEG', 0, 0, CARD_W_IN, CARD_H_IN, undefined, 'FAST');
+    const doc = new jsPDF({ orientation: wIn > hIn ? 'landscape' : 'portrait', unit: 'in', format: [wIn, hIn], compress: true });
+    doc.addImage(dataUrl, 'JPEG', 0, 0, wIn, hIn, undefined, 'FAST');
     doc.setProperties({ title: 'Gift card' });
     const d = new Date();
     const pad = n => String(n).padStart(2, '0');
-    doc.save(`card-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
+    const suffix = state.paper === 'letter' ? '-letter' : '';
+    doc.save(`card-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${suffix}.pdf`);
   }
 
   // Expose a tiny hook for automated tests
-  window.CardMaker = { state, render, renderClean, W, H, CARD_W_IN, CARD_H_IN, copyToPrintCanvasAsync, selectBg };
+  window.CardMaker = { state, render, renderClean, W, H, CARD_W_IN, CARD_H_IN, copyToPrintCanvasAsync, selectBg, applyPaper };
 
   // ===================== Start =====================
   loadPrefs();
@@ -892,6 +975,7 @@
   buildSwatches();
   wire();
   syncControls();
+  applyPaper();
   render();
   Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
     const exists = BUILTINS.some(b => b.id === state.bg) || repoBackgrounds.some(b => b.id === state.bg) || uploadBackgrounds.some(b => b.id === state.bg);

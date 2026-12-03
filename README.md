@@ -34,6 +34,19 @@ only the card is printed. In the print dialog:
 **Download PDF** saves a PDF that is exactly 6.67 × 4.55 in. When printing that PDF,
 use **Actual size / 100%** as well.
 
+### Letter paper + cut marks (for a paper cutter)
+
+Under the preview, set **Paper** to **Letter + cut marks**. Print and Download PDF then use
+a normal 8.5 × 11 in sheet with the card centred and cut lines extending from each edge.
+Line up the paper cutter's blade with each pair of lines and cut all four sides.
+
+- The background runs 1/16 in past the cut lines (bleed), so a slightly-off cut doesn't
+  leave a white edge.
+- The cut lines stop 1/4 in from the paper edge so normal printers can print them.
+- Still print at **Scale 100% / Actual size** — "Fit to page" would shrink the card.
+
+The app remembers which paper you used last.
+
 ## Adding new backgrounds
 
 1. Make the image landscape, ideally **2001 × 1365 px** (any size works — images are
