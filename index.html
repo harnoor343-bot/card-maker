@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+  /* ---------- Card size: 6.67 x 4.55 in, 300 DPI = 2001 x 1365 px ---------- */
+  @page { size: 6.67in 4.55in; margin: 0; }
+
+  :root {
+    --bg: #f4f1ee;
+    --panel: #ffffff;
+    --ink: #2b2522;
+    --muted: #7a706b;
+    --line: #e3ddd8;
+    --accent: #b0475f;
+    --accent-ink: #ffffff;
+    --accent-soft: #f7e6ea;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: 100vh;
+  }
+  /* ---------- Controls (left) ---------- */
+  .controls {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    padding: 16px 18px 40px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  details.section { border-top: 1px solid var(--line); padding: 10px 0; }
+  details.section > summary {
+    cursor: pointer; font-weight: 600; font-size: 14px; list-style: none;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::after { content: "▾"; color: var(--muted); }
+  details.section:not([open]) > summary::after { content: "▸"; }
+  .section-body { padding-top: 10px; }
+  label.field { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  textarea {
+    width: 100%; min-height: 170px; resize: vertical;
+    font: 16px/1.45 system-ui, sans-serif; padding: 10px;
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  select, input[type=number] {
+    width: 100%; padding: 8px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .range-row { display: grid; grid-template-columns: 1fr 52px; gap: 8px; align-items: center; }
+  .range-row output { font-size: 13px; color: var(--muted); text-align: right; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    flex: 1; border: 0; background: #fff; padding: 8px 0; cursor: pointer; font-size: 14px;
+    border-right: 1px solid var(--line);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px var(--line); cursor: pointer; padding: 0;
+  }
+  .swatch.on { box-shadow: 0 0 0 2px var(--accent); }
+  input[type=color] { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: #cbbfb8; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+
+  /* Background gallery */
+  .gal-title { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 6px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .thumb {
+    position: relative; border: 2px solid transparent; border-radius: 8px; padding: 0;
+    background: none; cursor: pointer; text-align: left;
+  }
+  .thumb .img {
+    display: block; width: 100%; aspect-ratio: 2001 / 1365; object-fit: cover;
+    border-radius: 6px; box-shadow: 0 0 0 1px var(--line); background: #eee;
+  }
+  .thumb span.name { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb.on { border-color: var(--accent); }
+  .thumb .del {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+    border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px;
+    cursor: pointer; padding: 0;
+  }
+  .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .warn { font-size: 13px; color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
+  .warn.show { display: block; }
+
+  /* ---------- Preview (right) ---------- */
+  .preview {
+    padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    position: sticky; top: 0; align-self: start; height: 100vh;
+  }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .card-wrap { width: 100%; max-width: 1000px; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #cardCanvas {
+    width: 100%; max-height: 100%; aspect-ratio: 2001 / 1365; object-fit: contain;
+    background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.15); border-radius: 2px;
+    touch-action: none;
+  }
+  .size-label { font-size: 12px; color: var(--muted); }
+
+  /* Print area is hidden on screen */
+  #printArea { display: none; }
+
+  /* ---------- Tablet / narrow ---------- */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .preview { order: -1; position: sticky; top: 0; z-index: 5; height: auto; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--line); gap: 8px; }
+    .card-wrap { flex: none; }
+    #cardCanvas { max-height: 36vh; width: auto; max-width: 100%; }
+    .controls { max-height: none; border-right: 0; }
+  }
+
+  /* ---------- PRINT: only the card, exact size, no margins ---------- */
+  @media print {
+    html, body {
+      width: 6.67in; height: 4.55in; margin: 0 !important; padding: 0 !important;
+      overflow: hidden; background: #fff;
+    }
+    .app { display: none !important; }
+    #printArea {
+      display: block !important; position: absolute; top: 0; left: 0;
+      width: 6.67in; height: 4.55in; overflow: hidden;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    #printCanvas { display: block; width: 6.67in; height: 4.55in; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= CONTROLS ================= -->
+  <aside class="controls">
+    <h1>Card Maker</h1>
+    <p class="sub">6.67 × 4.55 in · prints at 300 DPI</p>
+
+    <details class="section" open>
+      <summary>Message</summary>
+      <div class="section-body">
+        <textarea id="message" placeholder="Type or paste the gift message here…"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" id="clearBtn" type="button">Clear message</button>
+          <button class="btn small" id="fitBtn" type="button" title="Shrink the font until the message fits">Fit text</button>
+        </div>
+        <div class="warn" id="overflowWarn">The message is running off the card. Make the font smaller or press “Fit text”.</div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary>Background</summary>
+      <div class="section-body">
+        <div class="gal-title">Built-in</div>
+        <div class="gallery" id="galBuiltin"></div>
+        <div class="gal-title">Gallery</div>
+        <div class="gallery" id="galRepo"></div>
+        <p class="note" id="repoNote"></p>
+        <div class="gal-title">My uploads</div>
+        <div class="gallery" id="galUploads"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" id="uploadBtn" type="button">Upload background</button>
+          <input type="file" id="uploadInput" accept="image/*" hidden>
+        </div>
+        <p class="note">Uploads are saved in this browser only.</p>
+        <label class="field">Fit to card</label>
+        <div class="seg" id="fitSeg">
+          <button type="button" data-v="cover">Crop to fill</button>
+          <button type="button" data-v="stretch">Stretch</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary>Text style</summary>
+      <div class="section-body">
+        <label class="field" for="font">Font</label>
+        <select id="font"></select>
+        <div class="row" style="margin-top:8px">
+          <label class="check"><input type="checkbox" id="bold"> Bold</label>
+          <label class="check"><input type="checkbox" id="italic"> Italic</label>
+        </div>
+
+        <label class="field" for="size">Font size (pt)</label>
+        <div class="range-row">
+          <input type="range" id="size" min="8" max="80" step="1">
+          <input type="number" id="sizeNum" min="6" max="120" step="1">
+        </div>
+
+        <label class="field">Text colour</label>
+        <div class="swatches" id="swatches"></div>
+
+        <label class="field">Alignment</label>
+        <div class="seg" id="alignSeg">
+          <button type="button" data-v="left">Left</button>
+          <button type="button" data-v="center">Centre</button>
+          <button type="button" data-v="right">Right</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary>Layout</summary>
+      <div class="section-body">
+        <label class="field" for="posY">Vertical position</label>
+        <div class="range-row"><input type="range" id="posY" min="0" max="100" step="0.5"><output id="posYOut"></output></div>
+        <label class="field" for="posX">Horizontal position</label>
+        <div class="range-row"><input type="range" id="posX" min="0" max="100" step="0.5"><output id="posXOut"></output></div>
+        <label class="field" for="boxW">Text box width</label>
+        <div class="range-row"><input type="range" id="boxW" min="20" max="96" step="1"><output id="boxWOut"></output></div>
+        <label class="field" for="lineH">Line spacing</label>
+        <div class="range-row"><input type="range" id="lineH" min="0.8" max="2.5" step="0.05"><output id="lineHOut"></output></div>
+        <div class="row" style="margin-top:10px">
+          <label class="check"><input type="checkbox" id="guides" checked> Show text box outline</label>
+          <button class="btn small" id="resetPos" type="button">Reset layout</button>
+        </div>
+        <p class="note">Tip: drag the text on the card to move it.</p>
+      </div>
+    </details>
+  </aside>
+
+  <!-- ================= PREVIEW ================= -->
+  <main class="preview">
+    <div class="actions">
+      <button class="btn primary" id="printBtn" type="button">Print</button>
+      <button class="btn" id="pdfBtn" type="button">Download PDF</button>
+      <button class="btn" id="clearBtn2" type="button">Clear message</button>
+    </div>
+    <div class="card-wrap">
+      <canvas id="cardCanvas" width="2001" height="1365" aria-label="Card preview"></canvas>
+    </div>
+    <div class="size-label">Print settings: Margins <b>None</b> · Scale <b>100%</b> (Actual size)</div>
+  </main>
+</div>
+
+<!-- Only this is printed -->
+<div id="printArea"><canvas id="printCanvas" width="2001" height="1365"></canvas></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  // Offline / CDN-blocked fallback: use the copy in /lib
+  if (!window.jspdf) document.write('<script src="lib/jspdf.umd.min.js"><\/script>');
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // ===================== Constants =====================
+  const CARD_W_IN = 6.67, CARD_H_IN = 4.55, DPI = 300;
+  const W = Math.round(CARD_W_IN * DPI); // 2001
+  const H = Math.round(CARD_H_IN * DPI); // 1365
+  const PT = DPI / 72;                   // pixels per point at 300 DPI
+  const PREF_KEY = 'cardmaker.prefs.v1';
+
+  const FONTS = [
+    { name: 'Great Vibes',        css: '"Great Vibes", cursive',          kind: 'Script' },
+    { name: 'Parisienne',         css: 'Parisienne, cursive',             kind: 'Script' },
+    { name: 'Dancing Script',     css: '"Dancing Script", cursive',       kind: 'Handwriting' },
+    { name: 'Caveat',             css: 'Caveat, cursive',                 kind: 'Handwriting' },
+    { name: 'Playfair Display',   css: '"Playfair Display", Georgia, serif', kind: 'Serif' },
+    { name: 'Cormorant Garamond', css: '"Cormorant Garamond", Georgia, serif', kind: 'Serif' },
+    { name: 'Lora',               css: 'Lora, Georgia, serif',            kind: 'Serif' },
+    { name: 'Montserrat',         css: 'Montserrat, Arial, sans-serif',   kind: 'Sans' },
+    { name: 'Georgia',            css: 'Georgia, serif',                  kind: 'System' }
+  ];
+
+  const COLORS = ['#2b2522', '#000000', '#5a3e36', '#8a1c3b', '#b0475f', '#1d2b4f', '#2f5d3a', '#b8913a', '#e2c27a', '#ffffff'];
+
+  const DEFAULTS = {
+    bg: 'builtin:cream-gold', fit: 'cover',
+    font: 'Great Vibes', bold: false, italic: false, size: 22, color: '#2b2522',
+    align: 'center', x: 50, y: 50, width: 78, lineHeight: 1.3
+  };
+
+  // ===================== Built-in backgrounds (drawn in code, always available offline) =====================
+  const GOLD = '#b8913a';
+  function doubleBorder(ctx, color, outerInset, outerW, gap, innerW) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = outerW;
+    ctx.strokeRect(outerInset, outerInset, W - outerInset * 2, H - outerInset * 2);
+    const i2 = outerInset + gap;
+    ctx.lineWidth = innerW;
+    ctx.strokeRect(i2, i2, W - i2 * 2, H - i2 * 2);
+  }
+  function leaf(ctx, x, y, len, angle, color) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -len * 0.38, len, 0);
+    ctx.quadraticCurveTo(len * 0.5, len * 0.38, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+  function leafyBand(ctx, yBase, dir) {
+    // dir = +1 for top band (grows down), -1 for bottom band (grows up)
+    const greens = ['#7fae6e', '#9cc58a', '#5e8f52', '#b5d6a6'];
+    let k = 0;
+    for (let x = 40; x < W; x += 74) {
+      const jitter = ((k * 37) % 23) - 11;
+      const y = yBase + dir * (40 + ((k * 53) % 46));
+      if (k % 3 === 0) {
+        ctx.fillStyle = greens[k % greens.length];
+        ctx.beginPath(); ctx.arc(x + jitter, y, 10 + (k % 4) * 3, 0, Math.PI * 2); ctx.fill();
+      } else {
+        leaf(ctx, x + jitter, y, 46 + (k % 5) * 6, (k % 2 ? -0.6 : 0.6) + dir * 0.2, greens[k % greens.length]);
+      }
+      // small accent dot
+      ctx.fillStyle = '#c9e2bd';
+      ctx.beginPath(); ctx.arc(x + 36, yBase + dir * (20 + ((k * 29) % 90)), 6, 0, Math.PI * 2); ctx.fill();
+      k++;
+    }
+  }
+  const BUILTINS = [
+    { id: 'builtin:white', name: 'Plain white', draw(ctx) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); } },
+    { id: 'builtin:cream-gold', name: 'Cream & gold', draw(ctx) {
+        ctx.fillStyle = '#fbf6e9'; ctx.fillRect(0, 0, W, H);
+        doubleBorder(ctx, GOLD, 60, 10, 30, 4);
+      } },
+    { id: 'builtin:pink-blue', name: 'Pink to blue', draw(ctx) {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#f9d5e0'); g.addColorStop(1, '#d3e4f7');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } },
+    { id: 'builtin:leafy', name: 'Green leaves', draw(ctx) {
+        ctx.fillStyle = '#eef6e9'; ctx.fillRect(0, 0, W, H);
+        leafyBand(ctx, 0, +1);
+        leafyBand(ctx, H, -1);
+      } },
+    { id: 'builtin:navy-gold', name: 'Navy & gold', dark: true, draw(ctx) {
+        ctx.fillStyle = '#1d2b4f'; ctx.fillRect(0, 0, W, H);
+        doubleBorder(ctx, '#c9a24d', 60, 10, 30, 4);
+      } }
+  ];
+
+  // ===================== State =====================
+  const state = Object.assign({}, DEFAULTS, { text: '' });
+  let repoBackgrounds = [];   // {id, name, src}
+  let uploadBackgrounds = []; // {id, name, url}
+  const imageCache = new Map(); // id -> {img, tainted}
+  let textBox = null;         // last drawn text box in card px (for drag)
+  let overflow = false;
+
+  // ===================== Preferences (font, size, colour, background) =====================
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+      ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit'].forEach(k => { if (p[k] !== undefined) state[k] = p[k]; });
+    } catch (e) { /* storage unavailable: use defaults */ }
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({
+        font: state.font, size: state.size, color: state.color,
+        bold: state.bold, italic: state.italic, bg: state.bg, fit: state.fit
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  // ===================== IndexedDB for uploaded backgrounds =====================
+  const DB_NAME = 'cardmaker', STORE = 'backgrounds';
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('no indexedDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbAll() {
+    try {
+      const db = await openDB();
+      return await new Promise((res, rej) => {
+        const r = db.transaction(STORE).objectStore(STORE).getAll();
+        r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
+      });
+    } catch (e) { return []; }
+  }
+  async function dbPut(rec) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function dbDel(id) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  // ===================== DOM =====================
+  const $ = id => document.getElementById(id);
+  const canvas = $('cardCanvas');
+  const ctx = canvas.getContext('2d');
+  const els = {
+    message: $('message'), font: $('font'), bold: $('bold'), italic: $('italic'),
+    size: $('size'), sizeNum: $('sizeNum'), posY: $('posY'), posX: $('posX'),
+    boxW: $('boxW'), lineH: $('lineH'), guides: $('guides')
+  };
+
+  // ===================== Image loading =====================
+  function isCrossOrigin(src) {
+    try {
+      const u = new URL(src, location.href);
+      return /^https?:$/.test(u.protocol) && u.origin !== location.origin;
+    } catch (e) { return false; }
+  }
+  function loadImage(src) {
+    // Try CORS first so the canvas stays exportable; fall back to a plain load (preview + print still work).
+    return new Promise((resolve, reject) => {
+      const tryLoad = (cors) => {
+        const img = new Image();
+        if (cors) img.crossOrigin = 'anonymous';
+        img.onload = () => resolve({ img, tainted: !cors && isCrossOrigin(src) || location.protocol === 'file:' && !/^(blob:|data:)/.test(src) });
+        img.onerror = () => (cors ? tryLoad(false) : reject(new Error('Could not load ' + src)));
+        img.src = src;
+      };
+      tryLoad(isCrossOrigin(src));
+    });
+  }
+  async function getBgImage(id) {
+    if (imageCache.has(id)) return imageCache.get(id);
+    let src = null;
+    const r = repoBackgrounds.find(b => b.id === id);
+    const u = uploadBackgrounds.find(b => b.id === id);
+    if (r) src = r.src; else if (u) src = u.url;
+    if (!src) return null;
+    const entry = await loadImage(src);
+    imageCache.set(id, entry);
+    return entry;
+  }
+
+  // ===================== Rendering =====================
+  function fontString(sizePx) {
+    const f = FONTS.find(x => x.name === state.font) || FONTS[0];
+    return `${state.italic ? 'italic ' : ''}${state.bold ? '700 ' : '400 '}${sizePx}px ${f.css}`;
+  }
+
+  function wrapText(c, text, maxWidth) {
+    const out = [];
+    const paragraphs = text.replace(/\r\n?/g, '\n').split('\n');
+    for (const para of paragraphs) {
+      if (para.trim() === '') { out.push(''); continue; }
+      const words = para.split(/(\s+)/).filter(s => s.length);
+      let line = '';
+      for (const token of words) {
+        const test = line + token;
+        if (c.measureText(test.trimEnd()).width <= maxWidth || line.trim() === '') {
+          if (c.measureText(test.trimEnd()).width > maxWidth && line.trim() === '' && !/^\s+$/.test(token)) {
+            // A single word longer than the line: break it by characters
+            let chunk = '';
+            for (const ch of token) {
+              if (c.measureText(chunk + ch).width > maxWidth && chunk) { out.push(chunk); chunk = ch; }
+              else chunk += ch;
+            }
+            line = chunk;
+          } else {
+            line = test;
+          }
+        } else {
+          out.push(line.trimEnd());
+          line = /^\s+$/.test(token) ? '' : token;
+          if (c.measureText(line).width > maxWidth) {
+            let chunk = '';
+            for (const ch of line) {
+              if (c.measureText(chunk + ch).width > maxWidth && chunk) { out.push(chunk); chunk = ch; }
+              else chunk += ch;
+            }
+            line = chunk;
+          }
+        }
+      }
+      out.push(line.trimEnd());
+    }
+    return out;
+  }
+
+  function drawBackground(c, bgEntry) {
+    const b = BUILTINS.find(x => x.id === state.bg);
+    if (b) { b.draw(c); return; }
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    if (!bgEntry) return;
+    const img = bgEntry.img;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (state.fit === 'stretch') {
+      c.drawImage(img, 0, 0, W, H);
+    } else { // cover / crop
+      const s = Math.max(W / iw, H / ih);
+      const sw = W / s, sh = H / s;
+      c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+    }
+  }
+
+  function measureLayout(c, sizePt) {
+    const sizePx = sizePt * PT;
+    c.font = fontString(sizePx);
+    const boxW = W * state.width / 100;
+    const lines = wrapText(c, state.text, boxW);
+    const lineGap = sizePx * state.lineHeight;
+    const blockH = lines.length ? sizePx + (lines.length - 1) * lineGap : sizePx;
+    return { sizePx, boxW, lines, lineGap, blockH };
+  }
+
+  function drawText(c, showGuides) {
+    const L = measureLayout(c, state.size);
+    const cx = W * state.x / 100, cy = H * state.y / 100;
+    const left = cx - L.boxW / 2;
+    const top = cy - L.blockH / 2;
+    c.fillStyle = state.color;
+    c.textBaseline = 'middle';
+    c.textAlign = state.align;
+    const ax = state.align === 'left' ? left : state.align === 'right' ? left + L.boxW : cx;
+    L.lines.forEach((ln, i) => c.fillText(ln, ax, top + L.sizePx / 2 + i * L.lineGap));
+
+    const pad = 24;
+    textBox = { x: left - pad, y: top - pad, w: L.boxW + pad * 2, h: L.blockH + pad * 2 };
+    overflow = top < 0 || top + L.blockH > H || left < 0 || left + L.boxW > W;
+
+    if (showGuides) {
+      c.save();
+      c.setLineDash([18, 12]);
+      c.lineWidth = 3;
+      c.strokeStyle = 'rgba(176,71,95,.55)';
+      c.strokeRect(textBox.x, textBox.y, textBox.w, textBox.h);
+      c.restore();
+    }
+  }
+
+  async function renderTo(c, showGuides) {
+    let entry = null;
+    if (!state.bg.startsWith('builtin:')) {
+      try { entry = await getBgImage(state.bg); } catch (e) { entry = null; }
+    }
+    drawBackground(c, entry);
+    drawText(c, showGuides);
+    return entry;
+  }
+
+  let rafPending = false;
+  function render() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(async () => {
+      rafPending = false;
+      await renderTo(ctx, els.guides.checked && state.text.trim() !== '');
+      $('overflowWarn').classList.toggle('show', overflow && state.text.trim() !== '');
+    });
+  }
+
+  // Make sure web fonts are ready before drawing (canvas does not wait for them)
+  function ensureFontThenRender() {
+    const f = FONTS.find(x => x.name === state.font);
+    render();
+    if (document.fonts && f) {
+      document.fonts.load(fontString(40), state.text || 'Abc').then(render).catch(() => {});
+    }
+  }
+
+  // Clean full-resolution render for print / PDF (no guides)
+  async function renderClean() {
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const entry = await renderTo(off.getContext('2d'), false);
+    return { canvas: off, tainted: !!(entry && entry.tainted) };
+  }
+
+  // ===================== Gallery UI =====================
+  function thumbButton(item, imgEl, deletable) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb'; b.dataset.id = item.id; b.title = item.name;
+    imgEl.classList.add('img');
+    b.appendChild(imgEl);
+    const s = document.createElement('span'); s.className = 'name'; s.textContent = item.name;
+    b.appendChild(s);
+    b.addEventListener('click', () => selectBg(item.id));
+    if (deletable) {
+      const d = document.createElement('button');
+      d.type = 'button'; d.className = 'del'; d.textContent = '×'; d.title = 'Delete this upload';
+      d.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        if (!confirm(`Delete "${item.name}" from this browser?`)) return;
+        try { await dbDel(item.id); } catch (e) {}
+        URL.revokeObjectURL(item.url);
+        imageCache.delete(item.id);
+        uploadBackgrounds = uploadBackgrounds.filter(x => x.id !== item.id);
+        if (state.bg === item.id) state.bg = DEFAULTS.bg;
+        buildUploadGallery(); markSelected(); savePrefs(); render();
+      });
+      b.appendChild(d);
+    }
+    return b;
+  }
+  function buildBuiltinGallery() {
+    const g = $('galBuiltin'); g.innerHTML = '';
+    BUILTINS.forEach(item => {
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      item.draw(c.getContext('2d'));
+      const small = document.createElement('img');
+      small.src = c.toDataURL('image/png');
+      small.alt = item.name;
+      g.appendChild(thumbButton(item, small, false));
+    });
+  }
+  function buildRepoGallery() {
+    const g = $('galRepo'); g.innerHTML = '';
+    repoBackgrounds.forEach(item => {
+      const im = document.createElement('img');
+      im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
+      g.appendChild(thumbButton(item, im, false));
+    });
+  }
+  function buildUploadGallery() {
+    const g = $('galUploads'); g.innerHTML = '';
+    if (!uploadBackgrounds.length) {
+      const p = document.createElement('p'); p.className = 'note'; p.style.gridColumn = '1 / -1';
+      p.textContent = 'No uploads yet.'; g.appendChild(p);
+    }
+    uploadBackgrounds.forEach(item => {
+      const im = document.createElement('img'); im.alt = item.name; im.src = item.url;
+      g.appendChild(thumbButton(item, im, true));
+    });
+  }
+  function markSelected() {
+    document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('on', t.dataset.id === state.bg));
+  }
+  // Keep text readable: on a dark built-in background switch dark text to gold, and back again.
+  function luminance(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 0.5;
+    const n = parseInt(m[1], 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  }
+  function selectBg(id) {
+    const b = BUILTINS.find(x => x.id === id);
+    if (b && b.dark && luminance(state.color) < 0.5) state.color = '#e2c27a';
+    else if (b && !b.dark && luminance(state.color) > 0.85) state.color = DEFAULTS.color;
+    syncColor();
+    state.bg = id; markSelected(); savePrefs(); render();
+  }
+
+  async function loadRepoBackgrounds() {
+    const note = $('repoNote');
+    try {
+      const res = await fetch('backgrounds/backgrounds.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.backgrounds || []);
+      repoBackgrounds = list.filter(e => e && (e.file || e.url)).map(e => ({
+        id: 'repo:' + (e.file || e.url),
+        name: e.name || e.file || 'Background',
+        src: e.url ? e.url : 'backgrounds/' + encodeURI(e.file)
+      }));
+      note.textContent = repoBackgrounds.length ? '' : 'No images listed in backgrounds/backgrounds.json yet.';
+    } catch (e) {
+      repoBackgrounds = [];
+      note.textContent = location.protocol === 'file:'
+        ? 'Gallery images load on the online version (opening index.html directly can’t read backgrounds.json). Built-in and uploaded backgrounds work everywhere.'
+        : 'Could not load backgrounds/backgrounds.json.';
+    }
+    buildRepoGallery();
+  }
+
+  async function loadUploads() {
+    const recs = await dbAll();
+    recs.sort((a, b) => a.created - b.created);
+    uploadBackgrounds = recs.map(r => ({ id: r.id, name: r.name, url: URL.createObjectURL(r.blob) }));
+    buildUploadGallery();
+  }
+
+  async function handleUpload(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const id = 'upload:' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    const name = file.name.replace(/\.[^.]+$/, '');
+    const rec = { id, name, blob: file, created: Date.now() };
+    try { await dbPut(rec); }
+    catch (e) { alert('This browser could not save the upload permanently, so it will only last until you close the page.'); }
+    uploadBackgrounds.push({ id, name, url: URL.createObjectURL(file) });
+    buildUploadGallery();
+    selectBg(id);
+  }
+
+  // ===================== Controls wiring =====================
+  function setSeg(segId, value) {
+    document.querySelectorAll(`#${segId} button`).forEach(b => b.classList.toggle('on', b.dataset.v === value));
+  }
+  function buildSwatches() {
+    const wrap = $('swatches'); wrap.innerHTML = '';
+    COLORS.forEach(col => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch'; b.style.background = col; b.dataset.c = col; b.title = col;
+      b.addEventListener('click', () => { state.color = col; syncColor(); savePrefs(); render(); });
+      wrap.appendChild(b);
+    });
+    const pick = document.createElement('input');
+    pick.type = 'color'; pick.id = 'colorPick'; pick.title = 'Custom colour';
+    pick.addEventListener('input', () => { state.color = pick.value; syncColor(); savePrefs(); render(); });
+    wrap.appendChild(pick);
+  }
+  function syncColor() {
+    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s.dataset.c.toLowerCase() === state.color.toLowerCase()));
+    const p = $('colorPick'); if (p) p.value = state.color;
+  }
+  function syncControls() {
+    els.message.value = state.text;
+    els.font.value = state.font;
+    els.bold.checked = state.bold; els.italic.checked = state.italic;
+    els.size.value = state.size; els.sizeNum.value = state.size;
+    els.posY.value = state.y; els.posX.value = state.x;
+    els.boxW.value = state.width; els.lineH.value = state.lineHeight;
+    $('posYOut').textContent = Math.round(state.y) + '%';
+    $('posXOut').textContent = Math.round(state.x) + '%';
+    $('boxWOut').textContent = Math.round(state.width) + '%';
+    $('lineHOut').textContent = Number(state.lineHeight).toFixed(2);
+    setSeg('alignSeg', state.align); setSeg('fitSeg', state.fit);
+    syncColor(); markSelected();
+  }
+
+  function wire() {
+    FONTS.forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.name; o.textContent = `${f.name} — ${f.kind}`;
+      o.style.fontFamily = f.css;
+      els.font.appendChild(o);
+    });
+    els.message.addEventListener('input', () => { state.text = els.message.value; ensureFontThenRender(); });
+    els.font.addEventListener('change', () => { state.font = els.font.value; savePrefs(); ensureFontThenRender(); });
+    els.bold.addEventListener('change', () => { state.bold = els.bold.checked; savePrefs(); ensureFontThenRender(); });
+    els.italic.addEventListener('change', () => { state.italic = els.italic.checked; savePrefs(); ensureFontThenRender(); });
+    els.size.addEventListener('input', () => { state.size = +els.size.value; els.sizeNum.value = state.size; savePrefs(); render(); });
+    els.sizeNum.addEventListener('input', () => {
+      const v = parseFloat(els.sizeNum.value); if (!(v > 0)) return;
+      state.size = v; els.size.value = v; savePrefs(); render();
+    });
+    const slider = (el, key, out, fmt) => el.addEventListener('input', () => {
+      state[key] = +el.value; $(out).textContent = fmt(state[key]); render();
+    });
+    slider(els.posY, 'y', 'posYOut', v => Math.round(v) + '%');
+    slider(els.posX, 'x', 'posXOut', v => Math.round(v) + '%');
+    slider(els.boxW, 'width', 'boxWOut', v => Math.round(v) + '%');
+    slider(els.lineH, 'lineHeight', 'lineHOut', v => v.toFixed(2));
+    els.guides.addEventListener('change', render);
+
+    document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => {
+      state.align = b.dataset.v; setSeg('alignSeg', state.align); render();
+    }));
+    document.querySelectorAll('#fitSeg button').forEach(b => b.addEventListener('click', () => {
+      state.fit = b.dataset.v; setSeg('fitSeg', state.fit); savePrefs(); render();
+    }));
+    $('resetPos').addEventListener('click', () => {
+      Object.assign(state, { x: DEFAULTS.x, y: DEFAULTS.y, width: DEFAULTS.width, lineHeight: DEFAULTS.lineHeight, align: DEFAULTS.align });
+      syncControls(); render();
+    });
+
+    const clear = () => { state.text = ''; els.message.value = ''; render(); els.message.focus(); };
+    $('clearBtn').addEventListener('click', clear);
+    $('clearBtn2').addEventListener('click', clear);
+    $('fitBtn').addEventListener('click', fitText);
+
+    $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
+    $('uploadInput').addEventListener('change', e => { handleUpload(e.target.files[0]); e.target.value = ''; });
+
+    $('printBtn').addEventListener('click', doPrint);
+    $('pdfBtn').addEventListener('click', doPDF);
+    window.addEventListener('beforeprint', () => { copyToPrintCanvas(); });
+
+    // ---- Drag the text on the card ----
+    let drag = null;
+    const toCard = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height };
+    };
+    const inBox = p => textBox && p.x >= textBox.x && p.x <= textBox.x + textBox.w && p.y >= textBox.y && p.y <= textBox.y + textBox.h;
+    canvas.addEventListener('pointerdown', ev => {
+      const p = toCard(ev);
+      if (!inBox(p) || !state.text.trim()) return;
+      drag = { sx: p.x, sy: p.y, ox: state.x, oy: state.y };
+      canvas.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    });
+    canvas.addEventListener('pointermove', ev => {
+      const p = toCard(ev);
+      if (!drag) { canvas.style.cursor = inBox(p) && state.text.trim() ? 'move' : 'default'; return; }
+      state.x = Math.min(100, Math.max(0, drag.ox + (p.x - drag.sx) / W * 100));
+      state.y = Math.min(100, Math.max(0, drag.oy + (p.y - drag.sy) / H * 100));
+      els.posX.value = state.x; els.posY.value = state.y;
+      $('posXOut').textContent = Math.round(state.x) + '%';
+      $('posYOut').textContent = Math.round(state.y) + '%';
+      render();
+    });
+    const end = () => { drag = null; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+  }
+
+  // Shrink the font until the message fits on the card (with a small margin)
+  function fitText() {
+    if (!state.text.trim()) return;
+    const c = document.createElement('canvas').getContext('2d');
+    const maxH = H * 0.86;
+    let s = Math.max(state.size, 8);
+    while (s > 6) {
+      const L = measureLayout(c, s);
+      if (L.blockH <= maxH) break;
+      s -= 0.5;
+    }
+    state.size = Math.round(s * 2) / 2;
+    state.y = 50;
+    syncControls(); savePrefs(); render();
+  }
+
+  // ===================== Print =====================
+  async function copyToPrintCanvasAsync() {
+    const { canvas: clean } = await renderClean();
+    const pc = $('printCanvas');
+    pc.getContext('2d').drawImage(clean, 0, 0);
+  }
+  function copyToPrintCanvas() {
+    // Synchronous best-effort copy (used by Ctrl/Cmd+P). Uses the current preview without guides.
+    const pc = $('printCanvas').getContext('2d');
+    const cached = state.bg.startsWith('builtin:') ? null : imageCache.get(state.bg);
+    drawBackground(pc, cached);
+    drawText(pc, false);
+  }
+  async function doPrint() {
+    await document.fonts.ready;
+    await copyToPrintCanvasAsync();
+    window.print();
+  }
+
+  // ===================== PDF (exact 6.67 x 4.55 in) =====================
+  async function doPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert('The PDF tool could not load. Check your internet connection and try again.');
+      return;
+    }
+    await document.fonts.ready;
+    const { canvas: clean, tainted } = await renderClean();
+    let dataUrl;
+    try {
+      dataUrl = clean.toDataURL('image/jpeg', 0.95);
+    } catch (e) {
+      alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'in', format: [CARD_W_IN, CARD_H_IN], compress: true });
+    doc.addImage(dataUrl, 'JPEG', 0, 0, CARD_W_IN, CARD_H_IN, undefined, 'FAST');
+    doc.setProperties({ title: 'Gift card' });
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    doc.save(`card-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
+  }
+
+  // Expose a tiny hook for automated tests
+  window.CardMaker = { state, render, renderClean, W, H, CARD_W_IN, CARD_H_IN, copyToPrintCanvasAsync, selectBg };
+
+  // ===================== Start =====================
+  loadPrefs();
+  buildBuiltinGallery();
+  buildSwatches();
+  wire();
+  syncControls();
+  render();
+  Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
+    const exists = BUILTINS.some(b => b.id === state.bg) || repoBackgrounds.some(b => b.id === state.bg) || uploadBackgrounds.some(b => b.id === state.bg);
+    if (!exists) state.bg = DEFAULTS.bg;
+    markSelected(); render();
+  });
+  if (document.fonts) document.fonts.ready.then(render);
+
+  // Store font from The Gulab Co's Shopify files — only listed if it loads.
+  const STORE_FONT_URL = 'https://cdn.shopify.com/s/files/1/0691/4057/8599/files/card-sub.ttf?v=1796092326';
+  if (window.FontFace && location.protocol !== 'file:') {
+    new FontFace('Gulab Card', `url("${STORE_FONT_URL}")`).load().then(face => {
+      document.fonts.add(face);
+      const f = { name: 'Gulab Card', css: '"Gulab Card", Georgia, serif', kind: 'Store font' };
+      FONTS.push(f);
+      const o = document.createElement('option');
+      o.value = f.name; o.textContent = `${f.name} — ${f.kind}`; o.style.fontFamily = f.css;
+      els.font.appendChild(o);
+      if (state.font === f.name) { els.font.value = f.name; }
+      render();
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
