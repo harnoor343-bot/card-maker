@@ -58,6 +58,18 @@ The cut lines are drawn as vector lines at exact positions, and the cards are ce
 the sheet with a 1/4 in gap between them. (For 6.67 × 4.55 in cards, card 1 starts
 0.915 in from the left edge and 0.825 in from the top.)
 
+### Print quality
+
+- **Print** sends the message to the printer as real text, so it prints at the printer's
+  full resolution (as sharp as text from Word).
+- **Download PDF** puts the message on a 600 DPI layer over the background, which is
+  near-identical when printed.
+- Backgrounds print at their own resolution. The app warns you if a background image is
+  under 200 DPI for the chosen card size; for sharp results use images of at least
+  300 DPI (e.g. 2001 × 1365 px for a 6.67 × 4.55 in card).
+- In the printer's own settings, choose **High / Best quality** and the right paper type
+  (e.g. card stock / matte) — "Standard" or "Draft" quality looks soft on card stock.
+
 ### Calibrating your printer
 
 Some printers shrink or shift the page slightly even at 100%. To fix that:

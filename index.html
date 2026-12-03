@@ -224,6 +224,7 @@
           <button type="button" data-v="cover">Crop to fill</button>
           <button type="button" data-v="stretch">Stretch</button>
         </div>
+        <div class="warn" id="dpiWarn"></div>
       </div>
     </details>
 
@@ -598,13 +599,20 @@
       c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
     }
   }
-  function drawText(c, st, showGuides) {
+  // Where each line of the message goes, in card pixels. Shared by the canvas preview,
+  // the vector print text and the high-resolution PDF text so they always line up.
+  function textLayout(c, st) {
     const L = measureLayout(c, st, st.size);
     const cx = W * st.x / 100, cy = H * st.y / 100;
     const left = cx - L.boxW / 2, top = cy - L.blockH / 2;
-    c.fillStyle = st.color; c.textBaseline = 'middle'; c.textAlign = st.align;
     const ax = st.align === 'left' ? left : st.align === 'right' ? left + L.boxW : cx;
-    L.lines.forEach((ln, i) => c.fillText(ln, ax, top + L.sizePx / 2 + i * L.lineGap));
+    const lines = L.lines.map((t, i) => ({ t, x: ax, y: top + L.sizePx / 2 + i * L.lineGap }));
+    return { L, left, top, lines };
+  }
+  function drawText(c, st, showGuides) {
+    const { L, left, top, lines } = textLayout(c, st);
+    c.fillStyle = st.color; c.textBaseline = 'middle'; c.textAlign = st.align;
+    lines.forEach(ln => c.fillText(ln.t, ln.x, ln.y));
     const pad = 24;
     const box = { x: left - pad, y: top - pad, w: L.boxW + pad * 2, h: L.blockH + pad * 2 };
     if (showGuides) {
@@ -616,6 +624,12 @@
   function drawCard(c, st, showGuides) {
     drawBackground(c, st);
     return drawText(c, st, showGuides && st.text.trim() !== '');
+  }
+  // Background resolution check: warn when an image would print soft
+  function bgDpi(st) {
+    if (st.bg.startsWith('builtin:')) return null;      // built-ins are drawn at full resolution
+    const e = imageCache.get(st.bg); if (!e) return null;
+    return Math.round(Math.min(e.img.naturalWidth / CW, e.img.naturalHeight / CH));
   }
   const hasText = i => cards[i].text.trim() !== '';
   const fmtIn = v => String(+(+v).toFixed(3));
@@ -707,9 +721,10 @@
   }
 
   // Full-resolution card with bleed (edge pixels stretched outward)
+  // Background only (text is added separately at full quality), with bleed
   function cardWithBleed(st) {
     const card = document.createElement('canvas'); card.width = W; card.height = H;
-    drawCard(card.getContext('2d'), st, false);
+    drawBackground(card.getContext('2d'), st);
     const b = BLEED_PX;
     const out = document.createElement('canvas'); out.width = W + 2 * b; out.height = H + 2 * b;
     const o = out.getContext('2d');
@@ -765,6 +780,9 @@
       const r = drawCard(ctx, cur(), els.guides.checked);
       lastBox = r.box;
       $('overflowWarn').classList.toggle('show', r.overflow && hasText(active));
+      const dpi = bgDpi(cur()), dw = $('dpiWarn');
+      dw.classList.toggle('show', dpi !== null && dpi < 200);
+      if (dpi !== null && dpi < 200) dw.textContent = `This background is only about ${dpi} DPI at this card size, so it may print soft. For sharp prints use an image of at least ${Math.round(CW * 300)} × ${Math.round(CH * 300)} px.`;
       document.querySelectorAll('#cardTabs .dot').forEach((d, i) => d.classList.toggle('has', hasText(i)));
       drawSheetPreview();
     });
@@ -815,6 +833,45 @@
     svg.style.left = '0'; svg.style.top = '0';
     return svg;
   }
+  // The message as SVG text, so the printer draws it at its full resolution
+  function textSvg(st, slot, cal) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.left = cal.x(slot.x) + 'in'; svg.style.top = cal.y(slot.y) + 'in';
+    svg.style.width = CW * cal.sx + 'in'; svg.style.height = CH * cal.sy + 'in';
+    svg.style.overflow = 'hidden';
+    const m = document.createElement('canvas').getContext('2d');
+    const { L, lines } = textLayout(m, st);
+    const f = FONTS.find(x => x.name === st.font) || FONTS[0];
+    const anchor = st.align === 'left' ? 'start' : st.align === 'right' ? 'end' : 'middle';
+    // Canvas places lines by their middle; SVG uses the alphabetic baseline. Measure the gap so both match.
+    m.font = fontString(st, L.sizePx); m.textBaseline = 'middle';
+    const toBaseline = -(m.measureText('Hg').alphabeticBaseline || 0);
+    lines.forEach(ln => {
+      if (!ln.t) return;
+      const t = document.createElementNS(SVG_NS, 'text');
+      t.setAttribute('x', ln.x); t.setAttribute('y', ln.y + toBaseline);
+      t.setAttribute('text-anchor', anchor);
+      t.setAttribute('fill', st.color);
+      t.setAttribute('xml:space', 'preserve');
+      t.style.fontFamily = f.css; t.style.fontSize = L.sizePx + 'px';
+      t.style.fontWeight = st.bold ? '700' : '400'; t.style.fontStyle = st.italic ? 'italic' : 'normal';
+      t.textContent = ln.t;
+      svg.appendChild(t);
+    });
+    return svg;
+  }
+  // The message alone on a transparent 600 DPI layer, for the PDF
+  const PDF_TEXT_SCALE = 2;
+  function textLayerPng(st) {
+    const c = document.createElement('canvas');
+    c.width = W * PDF_TEXT_SCALE; c.height = H * PDF_TEXT_SCALE;
+    const x = c.getContext('2d');
+    x.scale(PDF_TEXT_SCALE, PDF_TEXT_SCALE);
+    drawText(x, st, false);
+    return c.toDataURL('image/png');
+  }
   const footerText = () => `Cut on the lines · each card ${fmtIn(CW)} × ${fmtIn(CH)} in`;
   function buildPrintArea(test) {
     const area = $('printArea'); area.innerHTML = '';
@@ -827,6 +884,7 @@
         c.style.width = (CW + 2 * BLEED) * cal.sx + 'in';
         c.style.height = (CH + 2 * BLEED) * cal.sy + 'in';
         area.appendChild(c);
+        area.appendChild(textSvg(cards[i], s, cal));   // message as real (vector) text
       });
     }
     const svg = newSvg();
@@ -887,13 +945,17 @@
     const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter', compress: true });
     for (let i = 0; i < SLOTS.length; i++) {
       let dataUrl;
-      try { dataUrl = cardWithBleed(cards[i]).toDataURL('image/jpeg', 0.95); }
+      try { dataUrl = cardWithBleed(cards[i]).toDataURL('image/jpeg', 0.97); }
       catch (e) {
         alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
         return;
       }
       doc.addImage(dataUrl, 'JPEG', cal.x(SLOTS[i].x - BLEED), cal.y(SLOTS[i].y - BLEED),
         (CW + 2 * BLEED) * cal.sx, (CH + 2 * BLEED) * cal.sy, undefined, 'FAST');
+      if (hasText(i)) {
+        doc.addImage(textLayerPng(cards[i]), 'PNG', cal.x(SLOTS[i].x), cal.y(SLOTS[i].y),
+          CW * cal.sx, CH * cal.sy, undefined, 'FAST');
+      }
     }
     doc.setDrawColor(0); doc.setLineWidth(MARK_PT / 72);
     cutLines().forEach(([a, b, c, d]) => doc.line(cal.x(a), cal.y(b), cal.x(c), cal.y(d)));
