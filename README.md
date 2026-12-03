@@ -1,8 +1,8 @@
 # Card Maker
 
 A simple gift-message card maker for **The Gulab Co**. Type or paste a customer's gift
-message, pick a background, and print it on a **6.67 × 4.55 in** card (rendered at
-300 DPI = 2001 × 1365 px).
+message, pick a background, and print cards (6.67 × 4.55 in by default, or 7 × 5, 6 × 4 or a
+custom size) on Letter paper with cut lines. Cards render at 300 DPI.
 
 **Live app:** https://harnoor343-bot.github.io/card-maker/
 
@@ -11,23 +11,32 @@ open `index.html` directly on your computer.
 
 ## Using it
 
-Every print is a **Letter (8.5 × 11 in) sheet with two cards** stacked on it, each exactly
-6.67 × 4.55 in, with cut lines for a paper cutter.
+Every print is a **Letter (8.5 × 11 in) sheet** with as many cards as fit, each with its
+own message and cut lines for a paper cutter.
 
-1. Pick **Card 1 · top** and type or paste the first message (line breaks are kept; long
-   lines wrap automatically).
-2. Pick **Card 2 · bottom** and type the second message. **If card 2 has no message it is
-   left blank** (nothing printed there). Untick "Leave card 2 blank if it has no message"
-   under *Printing & cut-line calibration* if you'd rather print its background.
+1. Under **Card size**, tick the size you want:
+
+   | Size | Cards per Letter sheet (landscape) |
+   |---|---|
+   | 6.67 × 4.55 in | 2 |
+   | 7 × 5 in (greeting card) | 1 |
+   | 6 × 4 in (postcard) | 2 |
+   | Custom size (type width × height, up to 7.5 × 10 in) | as many as fit — e.g. 3.5 × 2 in gives 8 |
+
+   **Orientation** switches between landscape and portrait cards.
+2. Use the **Card 1, Card 2…** tabs to type or paste each message (line breaks are kept;
+   long lines wrap automatically). **Every card always prints with its design**, even if
+   its message is empty.
 3. Choose a background, font, size, colour, alignment, position, text box width and line
-   spacing. With **Same design for both cards** ticked, background, font, colour and
-   alignment apply to both; size and position stay per card. Drag the text to move it.
-   **Fit text** shrinks a long message so it fits.
+   spacing. With **Same design for all cards** ticked, background, font, colour and
+   alignment apply to every card; text size and position stay per card. Drag the text to
+   move it. **Fit text** shrinks a long message so it fits.
 4. Press **Print (Letter)** or **Download PDF**. The small sheet preview shows exactly what
    will print — click a card on it to edit that card.
-5. Press **Clear both messages** to start the next pair.
+5. Press **Clear all messages** to start the next sheet.
 
-Your last font, size, colour, background and calibration are remembered in this browser.
+Your card size, last font, size, colour, background and calibration are remembered in this
+browser.
 
 ## Printing and cutting
 
@@ -41,26 +50,27 @@ In the print dialog:
 When printing the downloaded PDF, use **Actual size / 100%** as well.
 
 Cutting: the cut lines extend from every card edge out towards the paper edges. Line the
-cutter blade up with a pair of lines and cut; do the left and right sides first, then each
-top and bottom line. The background runs 1/16 in past the lines (bleed), so a slightly-off
-cut doesn't leave a white edge. There's a 1/4 in gap between the two cards.
+cutter blade up with a pair of lines and cut right across the sheet; do the vertical lines
+first, then each horizontal line. The background runs 1/16 in past the lines (bleed), so a slightly-off
+cut doesn't leave a white edge.
 
-The cut lines are drawn as vector lines at exact positions (card 1: 0.915 in from the left
-edge and 0.825 in from the top; the cards are 6.67 in apart left-to-right and 4.55 in
-top-to-bottom).
+The cut lines are drawn as vector lines at exact positions, and the cards are centred on
+the sheet with a 1/4 in gap between them. (For 6.67 × 4.55 in cards, card 1 starts
+0.915 in from the left edge and 0.825 in from the top.)
 
 ### Calibrating your printer
 
 Some printers shrink or shift the page slightly even at 100%. To fix that:
 
 1. Open *Printing & cut-line calibration* and press **Print test sheet**.
-2. Measure between the cut lines with a ruler: left↔right should be 6.67 in and
-   top↔bottom 4.55 in. Type what you measured into **Measured width / height**.
-3. Measure from the left and top paper edges to the first cut lines (should be 23.2 mm and
-   21.0 mm). If a line lands short, enter the difference in **Move right / Move down**
-   (negative numbers move left / up).
-4. Print the test sheet again to check. The calibration is saved in this browser and is
-   applied to Print and Download PDF.
+2. Measure between the cut lines with a ruler (the test sheet prints what they should
+   measure for the card size you've picked) and type what you measured into
+   **Measured width / height**.
+3. Measure from the left and top paper edges to the first cut lines (the expected
+   distances are printed on the test sheet). If a line lands short, enter the difference in
+   **Move right / Move down** (negative numbers move left / up).
+4. Print the test sheet again to check. The calibration is saved in this browser, works
+   for every card size, and is applied to Print and Download PDF.
 
 ## Adding new backgrounds
 

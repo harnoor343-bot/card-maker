@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <style>
-  /* Two 6.67 x 4.55 in cards per Letter sheet, with cut lines. Cards render at 300 DPI (2001 x 1365 px). */
+  /* Cards are laid out on a Letter sheet with cut lines. Cards render at 300 DPI. */
   @page { size: 8.5in 11in; margin: 0; }
 
   :root {
@@ -21,6 +21,7 @@
     --accent-ink: #ffffff;
     --accent-soft: #f7e6ea;
     --radius: 10px;
+    --card-ar: 2001 / 1365;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -69,7 +70,17 @@
   }
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .card-tabs button { padding: 10px 0; font-size: 15px; }
+  .card-tabs { flex-wrap: wrap; }
+  .card-tabs button { padding: 9px 0; font-size: 14px; min-width: 25%; border-bottom: 1px solid var(--line); }
+  .sizes { display: grid; gap: 6px; }
+  .size-opt {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; cursor: pointer; font-size: 14px; background: #fff;
+  }
+  .size-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .size-opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+  .size-opt .per { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .custom-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; margin-top: 6px; }
   .card-tabs button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c9c0bb; margin-left: 6px; vertical-align: middle; }
   .card-tabs button .dot.has { background: #3f8f5a; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -93,7 +104,7 @@
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .thumb { position: relative; border: 2px solid transparent; border-radius: 8px; padding: 0; background: none; cursor: pointer; text-align: left; }
   .thumb .img {
-    display: block; width: 100%; aspect-ratio: 2001 / 1365; object-fit: cover;
+    display: block; width: 100%; aspect-ratio: var(--card-ar); object-fit: cover;
     border-radius: 6px; box-shadow: 0 0 0 1px var(--line); background: #eee;
   }
   .thumb span.name { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -120,11 +131,11 @@
   .card-col { flex: 1; min-width: 0; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-height: 100%; }
   .card-title { font-size: 13px; color: var(--muted); font-weight: 600; }
   #cardCanvas {
-    width: 100%; max-height: calc(100vh - 190px); aspect-ratio: 2001 / 1365; object-fit: contain;
+    width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 190px); aspect-ratio: var(--card-ar); object-fit: contain;
     background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.15); border-radius: 2px; touch-action: none;
   }
   .sheet-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
-  #sheetCanvas { width: 170px; height: 220px; background: #fff; box-shadow: 0 3px 14px rgba(0,0,0,.15); cursor: pointer; }
+  #sheetCanvas { width: 200px; height: 259px; background: #fff; box-shadow: 0 3px 14px rgba(0,0,0,.15); cursor: pointer; }
   .size-label { font-size: 12px; color: var(--muted); text-align: center; }
 
   #printArea { display: none; }
@@ -157,13 +168,28 @@
   <!-- ================= CONTROLS ================= -->
   <aside class="controls">
     <h1>Card Maker</h1>
-    <p class="sub">2 cards (6.67 × 4.55 in) per Letter sheet, with cut lines</p>
+    <p class="sub">Prints on Letter paper with cut lines</p>
 
-    <div class="seg card-tabs" id="cardTabs">
-      <button type="button" data-v="0">Card 1 · top<span class="dot"></span></button>
-      <button type="button" data-v="1">Card 2 · bottom<span class="dot"></span></button>
-    </div>
-    <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="shared"> Same design for both cards</label>
+    <details class="section" open>
+      <summary>Card size</summary>
+      <div class="section-body">
+        <div class="sizes" id="sizeList"></div>
+        <div class="custom-row" id="customRow">
+          <input type="number" id="customW" step="0.01" min="1" max="7.5" aria-label="Custom width (in)" placeholder="Width">
+          <span>×</span>
+          <input type="number" id="customH" step="0.01" min="1" max="10" aria-label="Custom height (in)" placeholder="Height">
+        </div>
+        <label class="field">Orientation</label>
+        <div class="seg" id="orientSeg">
+          <button type="button" data-v="landscape">Landscape</button>
+          <button type="button" data-v="portrait">Portrait</button>
+        </div>
+        <div class="warn" id="sizeWarn"></div>
+      </div>
+    </details>
+
+    <div class="seg card-tabs" id="cardTabs" style="margin-top:6px"></div>
+    <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="shared"> Same design for all cards</label>
     <p class="note" style="margin-top:0">Background, font, colour and alignment are shared. Each card keeps its own message, size and position.</p>
 
     <details class="section" open>
@@ -174,7 +200,6 @@
           <button class="btn small" id="clearBtn" type="button">Clear this message</button>
           <button class="btn small" id="fitBtn" type="button" title="Shrink the font until the message fits">Fit text</button>
         </div>
-        <div class="info" id="blankInfo">Card 2 has no message, so it will be left blank when printing.</div>
         <div class="warn" id="overflowWarn">The message is running off the card. Make the font smaller or press “Fit text”.</div>
       </div>
     </details>
@@ -249,16 +274,13 @@
     <details class="section">
       <summary>Printing &amp; cut-line calibration</summary>
       <div class="section-body">
-        <label class="check"><input type="checkbox" id="blankEmpty"> Leave card 2 blank if it has no message</label>
-        <p class="note">When unticked, an empty card 2 prints its background with no text.</p>
-
-        <label class="field">Printer calibration</label>
+        <label class="field" style="margin-top:0">Printer calibration</label>
         <p class="note" style="margin-top:0">1. Press <b>Print test sheet</b> (Margins None, Scale 100%).<br>
         2. Measure between the cut lines with a ruler and type what you measured.<br>
         3. Check the left and top lines against the distances printed on the test sheet. If a line lands 1&nbsp;mm short of where it should be, enter 1 in Move right / Move down (−1 if it lands 1&nbsp;mm too far).</p>
         <div class="cal-grid" style="margin-top:8px">
-          <div><label for="calW">Measured width (in)</label><input type="number" id="calW" step="0.01" min="5" max="8"></div>
-          <div><label for="calH">Measured height (in)</label><input type="number" id="calH" step="0.01" min="3" max="6"></div>
+          <div><label for="calW">Measured width (in)</label><input type="number" id="calW" step="0.01" min="0.5" max="11"></div>
+          <div><label for="calH">Measured height (in)</label><input type="number" id="calH" step="0.01" min="0.5" max="11"></div>
           <div><label for="shiftX">Move right (mm)</label><input type="number" id="shiftX" step="0.25" min="-20" max="20"></div>
           <div><label for="shiftY">Move down (mm)</label><input type="number" id="shiftY" step="0.25" min="-20" max="20"></div>
         </div>
@@ -276,19 +298,19 @@
     <div class="actions">
       <button class="btn primary" id="printBtn" type="button">Print (Letter)</button>
       <button class="btn" id="pdfBtn" type="button">Download PDF</button>
-      <button class="btn" id="clearAll" type="button">Clear both messages</button>
+      <button class="btn" id="clearAll" type="button">Clear all messages</button>
     </div>
     <div class="stage">
       <div class="card-col">
-        <div class="card-title" id="cardTitle">Card 1 · top</div>
+        <div class="card-title" id="cardTitle">Card 1</div>
         <canvas id="cardCanvas" width="2001" height="1365" aria-label="Card preview"></canvas>
       </div>
       <div class="sheet-col">
         <div class="card-title">Letter sheet</div>
-        <canvas id="sheetCanvas" width="340" height="440" aria-label="Letter sheet preview — click a card to edit it"></canvas>
+        <canvas id="sheetCanvas" width="400" height="518" aria-label="Letter sheet preview — click a card to edit it"></canvas>
       </div>
     </div>
-    <div class="size-label">Prints on <b>Letter</b> paper · Margins <b>None</b> · Scale <b>100%</b> · Background graphics <b>on</b> · cut along the lines</div>
+    <div class="size-label">Prints on <b>Letter</b> paper · Margins <b>None</b> · Scale <b>100%</b> · Background graphics <b>on</b> · cut along the lines · <span id="perSheet"></span></div>
   </main>
 </div>
 
@@ -306,15 +328,23 @@
 
   // ===================== Sizes =====================
   const DPI = 300;
-  const CW = 6.67, CH = 4.55;                 // card, inches
-  const W = Math.round(CW * DPI);             // 2001 px
-  const H = Math.round(CH * DPI);             // 1365 px
   const PT = DPI / 72;                        // px per point
   const PAGE_W = 8.5, PAGE_H = 11;            // Letter, inches
-  const GAP = 0.25;                           // space between the two cards, inches
-  const X0 = (PAGE_W - CW) / 2;               // 0.915 in from the left paper edge
-  const Y_TOP = (PAGE_H - (CH * 2 + GAP)) / 2;// 0.825 in from the top paper edge
-  const SLOT_Y = [Y_TOP, Y_TOP + CH + GAP];   // top edge of card 1 and card 2
+  const GAP = 0.25;                           // space between cards, inches
+  const MIN_MARGIN = 0.5;                     // room at the paper edges for the cut lines
+  // Card sizes (inches, landscape). Orientation can flip them to portrait.
+  const SIZES = [
+    { id: 'gulab', label: '6.67 × 4.55 in', w: 6.67, h: 4.55 },
+    { id: '7x5',   label: '7 × 5 in (greeting card)', w: 7, h: 5 },
+    { id: '6x4',   label: '6 × 4 in (postcard)', w: 6, h: 4 },
+    { id: 'custom', label: 'Custom size' }
+  ];
+  // Current card size and sheet layout — set by applyLayout()
+  let CW = 6.67, CH = 4.55;                   // card, inches
+  let W = Math.round(CW * DPI);               // card, px
+  let H = Math.round(CH * DPI);
+  let SLOTS = [];                             // [{x, y}] top-left of each card on the sheet, inches
+  let COL_X = [], ROW_Y = [];
   const BLEED_PX = 19;                        // background runs 19 px (≈1/16 in) past each cut line
   const BLEED = BLEED_PX / DPI;
   const MARK_GAP = 0.125;                     // cut lines stop this far from the card
@@ -340,9 +370,9 @@
     font: 'Great Vibes', bold: false, italic: false, size: 22, color: '#2b2522',
     align: 'center', x: 50, y: 50, width: 78, lineHeight: 1.3
   };
-  // Shared between the two cards when "Same design" is on. Size and position stay per card.
+  // Shared between all cards when "Same design" is on. Size and position stay per card.
   const SHARED_KEYS = ['bg', 'fit', 'font', 'bold', 'italic', 'color', 'align', 'width', 'lineHeight'];
-  const CAL_DEFAULT = { calW: CW, calH: CH, shiftX: 0, shiftY: 0 };
+  const CAL_DEFAULT = { calSX: 1, calSY: 1, shiftX: 0, shiftY: 0 };
 
   // ===================== Built-in backgrounds (drawn in code) =====================
   function doubleBorder(ctx, color, outerInset, outerW, gap, innerW) {
@@ -396,10 +426,10 @@
   ];
 
   // ===================== State =====================
-  const cards = [Object.assign({ text: '' }, DEFAULTS), Object.assign({ text: '' }, DEFAULTS)];
+  const cards = [Object.assign({ text: '' }, DEFAULTS)];
   let active = 0;
   const cur = () => cards[active];
-  const settings = Object.assign({ shared: true, blankEmpty: true }, CAL_DEFAULT);
+  const settings = Object.assign({ shared: true, sizeId: 'gulab', customW: 3.5, customH: 2, orient: 'landscape' }, CAL_DEFAULT);
   let repoBackgrounds = [], uploadBackgrounds = [];
   const imageCache = new Map();  // id -> {img}
   const loading = new Set();
@@ -412,7 +442,10 @@
       ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit'].forEach(k => {
         if (p[k] !== undefined) cards.forEach(c => { c[k] = p[k]; });
       });
-      ['shared', 'blankEmpty', 'calW', 'calH', 'shiftX', 'shiftY'].forEach(k => { if (p[k] !== undefined) settings[k] = p[k]; });
+      ['shared', 'calSX', 'calSY', 'shiftX', 'shiftY', 'sizeId', 'customW', 'customH', 'orient'].forEach(k => { if (p[k] !== undefined) settings[k] = p[k]; });
+      // Older versions stored the measured size of a 6.67 x 4.55 card
+      if (p.calSX === undefined && p.calW > 0) settings.calSX = 6.67 / p.calW;
+      if (p.calSY === undefined && p.calH > 0) settings.calSY = 4.55 / p.calH;
     } catch (e) { /* storage unavailable */ }
   }
   function savePrefs() {
@@ -420,8 +453,9 @@
       const c = cur();
       localStorage.setItem(PREF_KEY, JSON.stringify({
         font: c.font, size: c.size, color: c.color, bold: c.bold, italic: c.italic, bg: c.bg, fit: c.fit,
-        shared: settings.shared, blankEmpty: settings.blankEmpty,
-        calW: settings.calW, calH: settings.calH, shiftX: settings.shiftX, shiftY: settings.shiftY
+        shared: settings.shared, calSX: settings.calSX, calSY: settings.calSY,
+        shiftX: settings.shiftX, shiftY: settings.shiftY,
+        sizeId: settings.sizeId, customW: settings.customW, customH: settings.customH, orient: settings.orient
       }));
     } catch (e) { /* ignore */ }
   }
@@ -462,7 +496,8 @@
   const els = {
     message: $('message'), font: $('font'), bold: $('bold'), italic: $('italic'),
     size: $('size'), sizeNum: $('sizeNum'), posY: $('posY'), posX: $('posX'),
-    boxW: $('boxW'), lineH: $('lineH'), guides: $('guides'), shared: $('shared'), blankEmpty: $('blankEmpty'),
+    boxW: $('boxW'), lineH: $('lineH'), guides: $('guides'), shared: $('shared'),
+    customW: $('customW'), customH: $('customH'),
     calW: $('calW'), calH: $('calH'), shiftX: $('shiftX'), shiftY: $('shiftY')
   };
 
@@ -583,7 +618,93 @@
     return drawText(c, st, showGuides && st.text.trim() !== '');
   }
   const hasText = i => cards[i].text.trim() !== '';
-  const slotPrinted = i => i === 0 || hasText(1) || !settings.blankEmpty;
+  const fmtIn = v => String(+(+v).toFixed(3));
+
+  // ===================== Card size & sheet layout =====================
+  function sizeInches() {
+    let w, h;
+    if (settings.sizeId === 'custom') { w = +settings.customW; h = +settings.customH; }
+    else { const z = SIZES.find(x => x.id === settings.sizeId) || SIZES[0]; w = z.w; h = z.h; }
+    if (!(w > 0) || !(h > 0)) return null;
+    if (settings.orient === 'portrait') return { w: Math.min(w, h), h: Math.max(w, h) };
+    return { w: Math.max(w, h), h: Math.min(w, h) };
+  }
+  function gridFor(w, h) {
+    const cols = Math.max(0, Math.floor((PAGE_W - 2 * MIN_MARGIN + GAP) / (w + GAP)));
+    const rows = Math.max(0, Math.floor((PAGE_H - 2 * MIN_MARGIN + GAP) / (h + GAP)));
+    return { cols, rows, n: cols * rows };
+  }
+  function applyLayout() {
+    const sz = sizeInches();
+    const g = sz ? gridFor(sz.w, sz.h) : { n: 0 };
+    const warn = $('sizeWarn');
+    if (!g.n) {
+      warn.textContent = 'That size does not fit on a Letter sheet with cut lines (max 7.5 × 10 in).';
+      warn.classList.add('show');
+      if (SLOTS.length) return;           // keep the last good layout
+      settings.sizeId = 'gulab'; return applyLayout();
+    }
+    warn.classList.remove('show');
+    CW = sz.w; CH = sz.h;
+    W = Math.round(CW * DPI); H = Math.round(CH * DPI);
+    const x0 = (PAGE_W - (g.cols * CW + (g.cols - 1) * GAP)) / 2;
+    const y0 = (PAGE_H - (g.rows * CH + (g.rows - 1) * GAP)) / 2;
+    COL_X = Array.from({ length: g.cols }, (_, c) => x0 + c * (CW + GAP));
+    ROW_Y = Array.from({ length: g.rows }, (_, r) => y0 + r * (CH + GAP));
+    SLOTS = [];
+    ROW_Y.forEach(y => COL_X.forEach(x => SLOTS.push({ x, y })));
+    // Make sure there is a card for every slot (extra cards are kept, so messages are not lost)
+    while (cards.length < SLOTS.length) {
+      const c = Object.assign({}, cards[0], { text: '', x: DEFAULTS.x, y: DEFAULTS.y, size: cards[0].size });
+      cards.push(c);
+    }
+    if (active >= SLOTS.length) active = 0;
+    canvas.width = W; canvas.height = H;
+    document.documentElement.style.setProperty('--card-ar', `${W} / ${H}`);
+    $('perSheet').textContent = `${SLOTS.length} card${SLOTS.length > 1 ? 's' : ''} of ${fmtIn(CW)} × ${fmtIn(CH)} in per sheet`;
+    buildBuiltinGallery();
+    buildSizeList();
+    buildTabs();
+    syncControls();
+    render();
+  }
+  function buildSizeList() {
+    const list = $('sizeList'); list.innerHTML = '';
+    SIZES.forEach(z => {
+      const lab = document.createElement('label'); lab.className = 'size-opt';
+      const r = document.createElement('input'); r.type = 'radio'; r.name = 'cardSize'; r.value = z.id;
+      r.checked = settings.sizeId === z.id;
+      r.addEventListener('change', () => { settings.sizeId = z.id; savePrefs(); applyLayout(); });
+      lab.appendChild(r);
+      const t = document.createElement('span'); t.textContent = z.label; lab.appendChild(t);
+      const per = document.createElement('span'); per.className = 'per';
+      let w = z.w, h = z.h;
+      if (z.id === 'custom') { w = +settings.customW; h = +settings.customH; }
+      if (w > 0 && h > 0) {
+        if (settings.orient === 'portrait') [w, h] = [Math.min(w, h), Math.max(w, h)]; else [w, h] = [Math.max(w, h), Math.min(w, h)];
+        const n = gridFor(w, h).n;
+        per.textContent = n ? `${n} per sheet` : 'too big';
+      }
+      lab.appendChild(per);
+      list.appendChild(lab);
+    });
+    $('customRow').style.display = settings.sizeId === 'custom' ? '' : 'none';
+    els.customW.value = settings.customW; els.customH.value = settings.customH;
+    setSeg('orientSeg', settings.orient);
+  }
+  function buildTabs() {
+    const tabs = $('cardTabs'); tabs.innerHTML = '';
+    SLOTS.forEach((_, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = i;
+      b.textContent = `Card ${i + 1}`;
+      const dot = document.createElement('span'); dot.className = 'dot'; b.appendChild(dot);
+      b.addEventListener('click', () => selectCard(i));
+      tabs.appendChild(b);
+    });
+    tabs.style.display = SLOTS.length > 1 ? '' : 'none';
+    els.shared.parentElement.style.display = SLOTS.length > 1 ? '' : 'none';
+    els.shared.parentElement.nextElementSibling.style.display = SLOTS.length > 1 ? '' : 'none';
+  }
 
   // Full-resolution card with bleed (edge pixels stretched outward)
   function cardWithBleed(st) {
@@ -605,11 +726,11 @@
   }
 
   // ===================== Sheet geometry (inches from the top-left paper corner) =====================
-  // Printer calibration: scale about the page centre so the printed card measures exactly 6.67 x 4.55 in,
+  // Printer calibration: scale about the page centre (so printed cards measure exactly their size),
   // then shift by the entered millimetres.
   function calib() {
-    const sx = CW / (settings.calW > 0 ? settings.calW : CW);
-    const sy = CH / (settings.calH > 0 ? settings.calH : CH);
+    const sx = settings.calSX > 0 ? settings.calSX : 1;
+    const sy = settings.calSY > 0 ? settings.calSY : 1;
     const dx = (settings.shiftX || 0) / 25.4, dy = (settings.shiftY || 0) / 25.4;
     return {
       sx, sy,
@@ -618,21 +739,18 @@
     };
   }
   // Cut lines as segments [x1, y1, x2, y2] in true inches (before calibration).
-  function cutLines(printed) {
+  // Every card edge gets a line running out to the paper edges, so the cutter blade can be lined up.
+  function cutLines() {
     const segs = [];
-    const xL = X0, xR = X0 + CW;
-    printed.forEach((on, i) => {
-      if (!on) return;
-      const y0 = SLOT_Y[i], y1 = y0 + CH;
-      for (const y of [y0, y1]) {                      // horizontal lines in the side margins
-        segs.push([MARK_EDGE, y, xL - MARK_GAP, y]);
-        segs.push([xR + MARK_GAP, y, PAGE_W - MARK_EDGE, y]);
-      }
-    });
-    for (const x of [xL, xR]) {                        // vertical lines above and below the cards
-      segs.push([x, MARK_EDGE, x, SLOT_Y[0] - MARK_GAP]);
-      if (printed[1]) segs.push([x, SLOT_Y[1] + CH + MARK_GAP, x, PAGE_H - MARK_EDGE]);
-      else segs.push([x, SLOT_Y[0] + CH + MARK_GAP, x, SLOT_Y[0] + CH + MARK_GAP + 1]);
+    const xL = COL_X[0], xR = COL_X[COL_X.length - 1] + CW;
+    const yT = ROW_Y[0], yB = ROW_Y[ROW_Y.length - 1] + CH;
+    for (const y of ROW_Y.flatMap(y => [y, y + CH])) {
+      segs.push([MARK_EDGE, y, xL - MARK_GAP, y]);
+      segs.push([xR + MARK_GAP, y, PAGE_W - MARK_EDGE, y]);
+    }
+    for (const x of COL_X.flatMap(x => [x, x + CW])) {
+      segs.push([x, MARK_EDGE, x, yT - MARK_GAP]);
+      segs.push([x, yB + MARK_GAP, x, PAGE_H - MARK_EDGE]);
     }
     return segs;
   }
@@ -647,7 +765,6 @@
       const r = drawCard(ctx, cur(), els.guides.checked);
       lastBox = r.box;
       $('overflowWarn').classList.toggle('show', r.overflow && hasText(active));
-      $('blankInfo').classList.toggle('show', active === 1 && !hasText(1) && settings.blankEmpty);
       document.querySelectorAll('#cardTabs .dot').forEach((d, i) => d.classList.toggle('has', hasText(i)));
       drawSheetPreview();
     });
@@ -656,25 +773,20 @@
     const k = sheet.width / PAGE_W; // px per inch on the thumbnail
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, sheet.width, sheet.height);
-    const printed = [0, 1].map(slotPrinted);
-    [0, 1].forEach(i => {
-      const x = X0 * k, y = SLOT_Y[i] * k, w = CW * k, h = CH * k;
-      if (printed[i]) {
-        sctx.save();
-        sctx.translate(x, y); sctx.scale(w / W, h / H);
-        drawCard(sctx, cards[i], false);
-        sctx.restore();
-      } else {
-        sctx.save(); sctx.setLineDash([4, 3]); sctx.strokeStyle = '#c9c0bb'; sctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
-        sctx.fillStyle = '#a8a29e'; sctx.font = '13px system-ui, sans-serif'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
-        sctx.fillText('Blank', x + w / 2, y + h / 2); sctx.restore();
-      }
-      if (i === active) {
-        sctx.save(); sctx.strokeStyle = '#b0475f'; sctx.lineWidth = 3; sctx.strokeRect(x - 2, y - 2, w + 4, h + 4); sctx.restore();
-      }
+    SLOTS.forEach((s, i) => {
+      const x = s.x * k, y = s.y * k, w = CW * k, h = CH * k;
+      sctx.save();
+      sctx.translate(x, y); sctx.scale(w / W, h / H);
+      drawCard(sctx, cards[i], false);
+      sctx.restore();
+      sctx.save();
+      sctx.fillStyle = 'rgba(0,0,0,.45)'; sctx.font = '600 11px system-ui, sans-serif'; sctx.textBaseline = 'top';
+      sctx.fillText(String(i + 1), x + 4, y + 3);
+      if (i === active) { sctx.strokeStyle = '#b0475f'; sctx.lineWidth = 3; sctx.strokeRect(x - 2, y - 2, w + 4, h + 4); }
+      sctx.restore();
     });
     sctx.strokeStyle = '#000'; sctx.lineWidth = 1; sctx.beginPath();
-    cutLines(printed).forEach(([a, b, c, d]) => { sctx.moveTo(a * k, b * k); sctx.lineTo(c * k, d * k); });
+    cutLines().forEach(([a, b, c, d]) => { sctx.moveTo(a * k, b * k); sctx.lineTo(c * k, d * k); });
     sctx.stroke();
   }
 
@@ -703,46 +815,50 @@
     svg.style.left = '0'; svg.style.top = '0';
     return svg;
   }
+  const footerText = () => `Cut on the lines · each card ${fmtIn(CW)} × ${fmtIn(CH)} in`;
   function buildPrintArea(test) {
     const area = $('printArea'); area.innerHTML = '';
     const cal = calib();
-    const printed = test ? [true, true] : [0, 1].map(slotPrinted);
     if (!test) {
-      printed.forEach((on, i) => {
-        if (!on) return;
+      SLOTS.forEach((s, i) => {
         const c = cardWithBleed(cards[i]);
-        c.style.left = cal.x(X0 - BLEED) + 'in';
-        c.style.top = cal.y(SLOT_Y[i] - BLEED) + 'in';
+        c.style.left = cal.x(s.x - BLEED) + 'in';
+        c.style.top = cal.y(s.y - BLEED) + 'in';
         c.style.width = (CW + 2 * BLEED) * cal.sx + 'in';
         c.style.height = (CH + 2 * BLEED) * cal.sy + 'in';
         area.appendChild(c);
       });
     }
     const svg = newSvg();
-    svgLines(svg, cutLines(printed), cal);
+    svgLines(svg, cutLines(), cal);
     if (test) {
-      [0, 1].forEach(i => {
+      SLOTS.forEach(s => {
         const r = document.createElementNS(SVG_NS, 'rect');
-        r.setAttribute('x', cal.x(X0)); r.setAttribute('y', cal.y(SLOT_Y[i]));
+        r.setAttribute('x', cal.x(s.x)); r.setAttribute('y', cal.y(s.y));
         r.setAttribute('width', CW * cal.sx); r.setAttribute('height', CH * cal.sy);
         r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#999'); r.setAttribute('stroke-width', 0.4 / 72);
         r.setAttribute('stroke-dasharray', '0.05 0.05');
         svg.appendChild(r);
       });
-      const cx = PAGE_W / 2, cy = SLOT_Y[0] + CH / 2;
-      svgText(svg, cx, cy - 1.2, 'CUT-LINE TEST SHEET', 0.2, '#000');
-      svgText(svg, cx, cy - 0.7, 'Left line to right line should measure 6.67 in', 0.14, '#333');
-      svgText(svg, cx, cy - 0.45, 'Top line to bottom line should measure 4.55 in', 0.14, '#333');
-      svgText(svg, cx, cy - 0.1, `Left cut line should be ${X0.toFixed(3)} in (${(X0 * 25.4).toFixed(1)} mm) from the left paper edge`, 0.12, '#333');
-      svgText(svg, cx, cy + 0.15, `Top cut line should be ${Y_TOP.toFixed(3)} in (${(Y_TOP * 25.4).toFixed(1)} mm) from the top paper edge`, 0.12, '#333');
-      svgText(svg, cx, cy + 0.55, 'Enter what you measure under “Printing & cut-line calibration”.', 0.12, '#333');
-      svgText(svg, cx, cy + 0.8, `Current calibration: width ${(+settings.calW).toFixed(3)} in, height ${(+settings.calH).toFixed(3)} in, move ${settings.shiftX} mm right, ${settings.shiftY} mm down`, 0.1, '#666');
-      // 1-inch reference bar
-      const by = SLOT_Y[1] + CH / 2;
-      svgLines(svg, [[cx - 0.5, by, cx + 0.5, by], [cx - 0.5, by - 0.08, cx - 0.5, by + 0.08], [cx + 0.5, by - 0.08, cx + 0.5, by + 0.08]], cal);
-      svgText(svg, cal.x(cx), cal.y(by) - 0.15, '1 inch', 0.12, '#333');
+      const s0 = SLOTS[0], f = Math.min(1, CW / 6.67, CH / 4.55);
+      const cx = s0.x + CW / 2, cy = s0.y + CH / 2;
+      const lines = [
+        ['CUT-LINE TEST SHEET', 0.2, '#000', -1.2],
+        [`Left line to right line should measure ${fmtIn(CW)} in`, 0.14, '#333', -0.7],
+        [`Top line to bottom line should measure ${fmtIn(CH)} in`, 0.14, '#333', -0.45],
+        [`Left cut line should be ${COL_X[0].toFixed(3)} in (${(COL_X[0] * 25.4).toFixed(1)} mm) from the left paper edge`, 0.12, '#333', -0.1],
+        [`Top cut line should be ${ROW_Y[0].toFixed(3)} in (${(ROW_Y[0] * 25.4).toFixed(1)} mm) from the top paper edge`, 0.12, '#333', 0.15],
+        ['Enter what you measure under “Printing & cut-line calibration”.', 0.12, '#333', 0.55],
+        [`Current calibration: scale ${(cal.sx * 100).toFixed(2)}% × ${(cal.sy * 100).toFixed(2)}%, move ${settings.shiftX} mm right, ${settings.shiftY} mm down`, 0.1, '#666', 0.8]
+      ];
+      lines.forEach(([t, size, col, dy]) => svgText(svg, cal.x(cx), cal.y(cy + dy * f), t, size * f * cal.sx, col));
+      // 1-inch reference bar: in the second card, or below the only card
+      const by = SLOTS[1] ? SLOTS[1].y + CH / 2 : (s0.y + CH + PAGE_H) / 2;
+      const bx = PAGE_W / 2;
+      svgLines(svg, [[bx - 0.5, by, bx + 0.5, by], [bx - 0.5, by - 0.08, bx - 0.5, by + 0.08], [bx + 0.5, by - 0.08, bx + 0.5, by + 0.08]], cal);
+      svgText(svg, cal.x(bx), cal.y(by) - 0.15, '1 inch', 0.12, '#333');
     } else {
-      svgText(svg, PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, 'Cut on the lines · each card 6.67 × 4.55 in', 0.09, '#9a9a9a');
+      svgText(svg, PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, footerText(), 0.09, '#9a9a9a');
     }
     area.appendChild(svg);
   }
@@ -767,27 +883,25 @@
     if (!window.jspdf || !window.jspdf.jsPDF) { alert('The PDF tool could not load. Check your internet connection and try again.'); return; }
     await ensureImages(); await ensureFonts();
     const cal = calib();
-    const printed = [0, 1].map(slotPrinted);
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter', compress: true });
-    for (const i of [0, 1]) {
-      if (!printed[i]) continue;
+    for (let i = 0; i < SLOTS.length; i++) {
       let dataUrl;
       try { dataUrl = cardWithBleed(cards[i]).toDataURL('image/jpeg', 0.95); }
       catch (e) {
         alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
         return;
       }
-      doc.addImage(dataUrl, 'JPEG', cal.x(X0 - BLEED), cal.y(SLOT_Y[i] - BLEED),
+      doc.addImage(dataUrl, 'JPEG', cal.x(SLOTS[i].x - BLEED), cal.y(SLOTS[i].y - BLEED),
         (CW + 2 * BLEED) * cal.sx, (CH + 2 * BLEED) * cal.sy, undefined, 'FAST');
     }
     doc.setDrawColor(0); doc.setLineWidth(MARK_PT / 72);
-    cutLines(printed).forEach(([a, b, c, d]) => doc.line(cal.x(a), cal.y(b), cal.x(c), cal.y(d)));
+    cutLines().forEach(([a, b, c, d]) => doc.line(cal.x(a), cal.y(b), cal.x(c), cal.y(d)));
     doc.setFontSize(6.5); doc.setTextColor(154);
-    doc.text('Cut on the lines · each card 6.67 x 4.55 in', PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, { align: 'center' });
+    doc.text(footerText().replace('×', 'x'), PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, { align: 'center' });
     doc.setProperties({ title: 'Gift cards' });
     const d = new Date(), pad = n => String(n).padStart(2, '0');
-    doc.save(`cards-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
+    doc.save(`cards-${fmtIn(CW)}x${fmtIn(CH)}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
   }
 
   // ===================== Gallery UI =====================
@@ -921,21 +1035,19 @@
     setSeg('alignSeg', st.align); setSeg('fitSeg', st.fit); setSeg('cardTabs', active);
     document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s.dataset.c.toLowerCase() === st.color.toLowerCase()));
     const p = $('colorPick'); if (p) p.value = st.color;
-    els.shared.checked = settings.shared; els.blankEmpty.checked = settings.blankEmpty;
-    els.calW.value = settings.calW; els.calH.value = settings.calH;
+    els.shared.checked = settings.shared;
+    els.calW.value = fmtIn(CW / (settings.calSX || 1)); els.calH.value = fmtIn(CH / (settings.calSY || 1));
     els.shiftX.value = settings.shiftX; els.shiftY.value = settings.shiftY;
-    const label = active === 0 ? 'Card 1 · top' : 'Card 2 · bottom';
-    $('cardTitle').textContent = label; $('msgTitle').textContent = 'Message — ' + label;
-    const isDefault = +settings.calW === CW && +settings.calH === CH && !+settings.shiftX && !+settings.shiftY;
-    $('calStatus').textContent = isDefault ? 'No calibration (prints at true size).'
-      : `Calibrated: scale ${(calib().sx * 100).toFixed(2)}% × ${(calib().sy * 100).toFixed(2)}%, move ${settings.shiftX} mm right, ${settings.shiftY} mm down.`;
+    const label = SLOTS.length > 1 ? `Card ${active + 1} of ${SLOTS.length}` : 'Card';
+    $('cardTitle').textContent = `${label} · ${fmtIn(CW)} × ${fmtIn(CH)} in`;
+    $('msgTitle').textContent = SLOTS.length > 1 ? `Message — Card ${active + 1}` : 'Message';
+    syncCalStatus();
     markSelected();
   }
   // Call after any edit to the active card's design
   function changed(opts) {
     if (settings.shared) {
-      const other = cards[1 - active];
-      SHARED_KEYS.forEach(k => { other[k] = cur()[k]; });
+      cards.forEach(other => { if (other !== cur()) SHARED_KEYS.forEach(k => { other[k] = cur()[k]; }); });
     }
     if (!opts || !opts.noSync) syncControls();
     savePrefs();
@@ -953,14 +1065,25 @@
       o.value = f.name; o.textContent = `${f.name} — ${f.kind}`; o.style.fontFamily = f.css;
       els.font.appendChild(o);
     });
-    document.querySelectorAll('#cardTabs button').forEach(b => b.addEventListener('click', () => selectCard(+b.dataset.v)));
     sheet.addEventListener('click', ev => {
       const r = sheet.getBoundingClientRect();
-      const yIn = (ev.clientY - r.top) / r.height * PAGE_H;
-      selectCard(yIn > SLOT_Y[1] - GAP / 2 ? 1 : 0);
+      const xIn = (ev.clientX - r.left) / r.width * PAGE_W, yIn = (ev.clientY - r.top) / r.height * PAGE_H;
+      let best = 0, bestD = Infinity;
+      SLOTS.forEach((s, i) => {
+        const d = Math.hypot(xIn - (s.x + CW / 2), yIn - (s.y + CH / 2));
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      selectCard(best);
     });
     els.shared.addEventListener('change', () => { settings.shared = els.shared.checked; changed(); });
-    els.blankEmpty.addEventListener('change', () => { settings.blankEmpty = els.blankEmpty.checked; savePrefs(); render(); });
+    document.querySelectorAll('#orientSeg button').forEach(b => b.addEventListener('click', () => {
+      settings.orient = b.dataset.v; savePrefs(); applyLayout();
+    }));
+    const customInput = (el, key) => el.addEventListener('change', () => {
+      const v = parseFloat(el.value);
+      if (v > 0) { settings[key] = v; settings.sizeId = 'custom'; savePrefs(); applyLayout(); }
+    });
+    customInput(els.customW, 'customW'); customInput(els.customH, 'customH');
 
     els.message.addEventListener('input', () => { cur().text = els.message.value; changed({ noSync: true }); });
     els.font.addEventListener('change', () => { cur().font = els.font.value; changed(); });
@@ -988,7 +1111,7 @@
 
     $('clearBtn').addEventListener('click', () => { cur().text = ''; changed(); els.message.focus(); });
     $('clearAll').addEventListener('click', () => {
-      cards.forEach(c => { c.text = ''; });
+      cards.forEach(c => { c.text = ''; });  // every card still prints its design
       active = 0; changed(); els.message.focus();
     });
     $('fitBtn').addEventListener('click', fitText);
@@ -996,11 +1119,14 @@
     $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
     $('uploadInput').addEventListener('change', e => { handleUpload(e.target.files[0]); e.target.value = ''; });
 
-    const calInput = (el, key) => el.addEventListener('input', () => {
+    // Measured width/height -> scale factors, so the calibration works for every card size
+    els.calW.addEventListener('input', () => { const v = parseFloat(els.calW.value); if (v > 0) { settings.calSX = CW / v; savePrefs(); syncCalStatus(); } });
+    els.calH.addEventListener('input', () => { const v = parseFloat(els.calH.value); if (v > 0) { settings.calSY = CH / v; savePrefs(); syncCalStatus(); } });
+    const shiftInput = (el, key) => el.addEventListener('input', () => {
       const v = parseFloat(el.value);
-      if (Number.isFinite(v)) { settings[key] = v; savePrefs(); syncCalStatus(); render(); }
+      if (Number.isFinite(v)) { settings[key] = v; savePrefs(); syncCalStatus(); }
     });
-    calInput(els.calW, 'calW'); calInput(els.calH, 'calH'); calInput(els.shiftX, 'shiftX'); calInput(els.shiftY, 'shiftY');
+    shiftInput(els.shiftX, 'shiftX'); shiftInput(els.shiftY, 'shiftY');
     $('calReset').addEventListener('click', () => { Object.assign(settings, CAL_DEFAULT); savePrefs(); syncControls(); });
     $('testBtn').addEventListener('click', doTestPrint);
 
@@ -1036,7 +1162,7 @@
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   }
   function syncCalStatus() {
-    const isDefault = +settings.calW === CW && +settings.calH === CH && !+settings.shiftX && !+settings.shiftY;
+    const isDefault = Math.abs(settings.calSX - 1) < 1e-6 && Math.abs(settings.calSY - 1) < 1e-6 && !+settings.shiftX && !+settings.shiftY;
     $('calStatus').textContent = isDefault ? 'No calibration (prints at true size).'
       : `Calibrated: scale ${(calib().sx * 100).toFixed(2)}% × ${(calib().sy * 100).toFixed(2)}%, move ${settings.shiftX} mm right, ${settings.shiftY} mm down.`;
   }
@@ -1052,15 +1178,14 @@
   }
 
   // Hook for automated tests
-  window.CardMaker = { cards, settings, selectCard, selectBg, buildPrintArea, render, W, H, X0, SLOT_Y, CW, CH };
+  window.CardMaker = { cards, settings, selectCard, selectBg, buildPrintArea, render, applyLayout,
+    layout: () => ({ CW, CH, W, H, SLOTS, COL_X, ROW_Y }) };
 
   // ===================== Start =====================
   loadPrefs();
-  buildBuiltinGallery();
   buildSwatches();
   wire();
-  syncControls();
-  render();
+  applyLayout();   // builds the size list, card tabs and built-in thumbnails, then renders
   Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
     cards.forEach(c => {
       const ok = BUILTINS.some(b => b.id === c.bg) || repoBackgrounds.some(b => b.id === c.bg) || uploadBackgrounds.some(b => b.id === c.bg);
