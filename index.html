@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Parisienne&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <style>
-  /* ---------- Card size: 6.67 x 4.55 in, 300 DPI = 2001 x 1365 px ---------- */
-  @page { size: 6.67in 4.55in; margin: 0; }
+  /* Two 6.67 x 4.55 in cards per Letter sheet, with cut lines. Cards render at 300 DPI (2001 x 1365 px). */
+  @page { size: 8.5in 11in; margin: 0; }
 
   :root {
     --bg: #f4f1ee;
@@ -29,21 +29,15 @@
     color: var(--ink);
     font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  .app {
-    display: grid;
-    grid-template-columns: 380px 1fr;
-    min-height: 100vh;
-  }
+  .app { display: grid; grid-template-columns: 380px 1fr; min-height: 100vh; }
+
   /* ---------- Controls (left) ---------- */
   .controls {
-    background: var(--panel);
-    border-right: 1px solid var(--line);
-    padding: 16px 18px 40px;
-    overflow-y: auto;
-    max-height: 100vh;
+    background: var(--panel); border-right: 1px solid var(--line);
+    padding: 16px 18px 40px; overflow-y: auto; max-height: 100vh;
   }
   h1 { font-size: 19px; margin: 0 0 2px; }
-  .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
   details.section { border-top: 1px solid var(--line); padding: 10px 0; }
   details.section > summary {
     cursor: pointer; font-weight: 600; font-size: 14px; list-style: none;
@@ -57,7 +51,7 @@
   .row { display: flex; gap: 8px; align-items: center; }
   .row > * { flex: 1; }
   textarea {
-    width: 100%; min-height: 170px; resize: vertical;
+    width: 100%; min-height: 160px; resize: vertical;
     font: 16px/1.45 system-ui, sans-serif; padding: 10px;
     border: 1px solid var(--line); border-radius: var(--radius);
   }
@@ -71,10 +65,13 @@
   .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .seg button {
     flex: 1; border: 0; background: #fff; padding: 8px 0; cursor: pointer; font-size: 14px;
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--line); color: var(--ink);
   }
   .seg button:last-child { border-right: 0; }
   .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .card-tabs button { padding: 10px 0; font-size: 15px; }
+  .card-tabs button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c9c0bb; margin-left: 6px; vertical-align: middle; }
+  .card-tabs button .dot.has { background: #3f8f5a; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .swatch {
     width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
@@ -92,13 +89,9 @@
   .btn.small { padding: 6px 10px; font-size: 13px; }
   .check { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 
-  /* Background gallery */
   .gal-title { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 6px; }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-  .thumb {
-    position: relative; border: 2px solid transparent; border-radius: 8px; padding: 0;
-    background: none; cursor: pointer; text-align: left;
-  }
+  .thumb { position: relative; border: 2px solid transparent; border-radius: 8px; padding: 0; background: none; cursor: pointer; text-align: left; }
   .thumb .img {
     display: block; width: 100%; aspect-ratio: 2001 / 1365; object-fit: cover;
     border-radius: 6px; box-shadow: 0 0 0 1px var(--line); background: #eee;
@@ -107,74 +100,81 @@
   .thumb.on { border-color: var(--accent); }
   .thumb .del {
     position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
-    border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px;
-    cursor: pointer; padding: 0;
+    border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; padding: 0;
   }
   .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .info { font-size: 13px; color: #44403c; background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
+  .info.show { display: block; }
   .warn { font-size: 13px; color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
   .warn.show { display: block; }
+  .cal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .cal-grid label { font-size: 12px; color: var(--muted); }
 
   /* ---------- Preview (right) ---------- */
   .preview {
-    padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px;
+    padding: 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px;
     position: sticky; top: 0; align-self: start; height: 100vh;
   }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .card-wrap { width: 100%; max-width: 1000px; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .stage { width: 100%; flex: 1; min-height: 0; display: flex; gap: 20px; align-items: center; justify-content: center; }
+  .card-col { flex: 1; min-width: 0; max-width: 900px; display: flex; flex-direction: column; align-items: center; gap: 6px; max-height: 100%; }
+  .card-title { font-size: 13px; color: var(--muted); font-weight: 600; }
   #cardCanvas {
-    width: 100%; max-height: 100%; aspect-ratio: 2001 / 1365; object-fit: contain;
-    background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.15); border-radius: 2px;
-    touch-action: none;
+    width: 100%; max-height: calc(100vh - 190px); aspect-ratio: 2001 / 1365; object-fit: contain;
+    background: #fff; box-shadow: 0 6px 30px rgba(0,0,0,.15); border-radius: 2px; touch-action: none;
   }
-  .size-label { font-size: 12px; color: var(--muted); }
+  .sheet-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+  #sheetCanvas { width: 170px; height: 220px; background: #fff; box-shadow: 0 3px 14px rgba(0,0,0,.15); cursor: pointer; }
+  .size-label { font-size: 12px; color: var(--muted); text-align: center; }
 
-  /* Print area is hidden on screen */
   #printArea { display: none; }
 
   /* ---------- Tablet / narrow ---------- */
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; }
     .preview { order: -1; position: sticky; top: 0; z-index: 5; height: auto; padding: 10px 12px; background: var(--bg); border-bottom: 1px solid var(--line); gap: 8px; }
-    .card-wrap { flex: none; }
-    #cardCanvas { max-height: 36vh; width: auto; max-width: 100%; }
+    .stage { flex: none; gap: 12px; }
+    #cardCanvas { max-height: 32vh; width: auto; max-width: 100%; }
+    #sheetCanvas { width: 96px; height: 124px; }
     .controls { max-height: none; border-right: 0; }
   }
 
-  /* ---------- PRINT: only the card, exact size, no margins ---------- */
+  /* ---------- PRINT: only the Letter sheet, no margins ---------- */
   @media print {
-    html, body {
-      width: 6.67in; height: 4.55in; margin: 0 !important; padding: 0 !important;
-      overflow: hidden; background: #fff;
-    }
+    html, body { width: 8.5in; height: 11in; margin: 0 !important; padding: 0 !important; overflow: hidden; background: #fff; }
     .app { display: none !important; }
     #printArea {
       display: block !important; position: absolute; top: 0; left: 0;
-      width: 6.67in; height: 4.55in; overflow: hidden;
+      width: 8.5in; height: 11in; overflow: hidden;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
-    #printCanvas { display: block; width: 6.67in; height: 4.55in; }
+    #printArea canvas, #printArea svg { position: absolute; display: block; }
   }
-  .paper-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  .paper-row .seg { min-width: 300px; }
 </style>
-<!-- Page size for printing; rewritten by the app when the paper option changes -->
-<style id="pageStyle"></style>
 </head>
 <body>
 <div class="app">
   <!-- ================= CONTROLS ================= -->
   <aside class="controls">
     <h1>Card Maker</h1>
-    <p class="sub">6.67 × 4.55 in · prints at 300 DPI</p>
+    <p class="sub">2 cards (6.67 × 4.55 in) per Letter sheet, with cut lines</p>
+
+    <div class="seg card-tabs" id="cardTabs">
+      <button type="button" data-v="0">Card 1 · top<span class="dot"></span></button>
+      <button type="button" data-v="1">Card 2 · bottom<span class="dot"></span></button>
+    </div>
+    <label class="check" style="margin:10px 0 4px"><input type="checkbox" id="shared"> Same design for both cards</label>
+    <p class="note" style="margin-top:0">Background, font, colour and alignment are shared. Each card keeps its own message, size and position.</p>
 
     <details class="section" open>
-      <summary>Message</summary>
+      <summary id="msgTitle">Message</summary>
       <div class="section-body">
         <textarea id="message" placeholder="Type or paste the gift message here…"></textarea>
         <div class="row" style="margin-top:8px">
-          <button class="btn small" id="clearBtn" type="button">Clear message</button>
+          <button class="btn small" id="clearBtn" type="button">Clear this message</button>
           <button class="btn small" id="fitBtn" type="button" title="Shrink the font until the message fits">Fit text</button>
         </div>
+        <div class="info" id="blankInfo">Card 2 has no message, so it will be left blank when printing.</div>
         <div class="warn" id="overflowWarn">The message is running off the card. Make the font smaller or press “Fit text”.</div>
       </div>
     </details>
@@ -211,16 +211,13 @@
           <label class="check"><input type="checkbox" id="bold"> Bold</label>
           <label class="check"><input type="checkbox" id="italic"> Italic</label>
         </div>
-
         <label class="field" for="size">Font size (pt)</label>
         <div class="range-row">
           <input type="range" id="size" min="8" max="80" step="1">
-          <input type="number" id="sizeNum" min="6" max="120" step="1">
+          <input type="number" id="sizeNum" min="6" max="120" step="0.5">
         </div>
-
         <label class="field">Text colour</label>
         <div class="swatches" id="swatches"></div>
-
         <label class="field">Alignment</label>
         <div class="seg" id="alignSeg">
           <button type="button" data-v="left">Left</button>
@@ -248,31 +245,55 @@
         <p class="note">Tip: drag the text on the card to move it.</p>
       </div>
     </details>
+
+    <details class="section">
+      <summary>Printing &amp; cut-line calibration</summary>
+      <div class="section-body">
+        <label class="check"><input type="checkbox" id="blankEmpty"> Leave card 2 blank if it has no message</label>
+        <p class="note">When unticked, an empty card 2 prints its background with no text.</p>
+
+        <label class="field">Printer calibration</label>
+        <p class="note" style="margin-top:0">1. Press <b>Print test sheet</b> (Margins None, Scale 100%).<br>
+        2. Measure between the cut lines with a ruler and type what you measured.<br>
+        3. Check the left and top lines against the distances printed on the test sheet. If a line lands 1&nbsp;mm short of where it should be, enter 1 in Move right / Move down (−1 if it lands 1&nbsp;mm too far).</p>
+        <div class="cal-grid" style="margin-top:8px">
+          <div><label for="calW">Measured width (in)</label><input type="number" id="calW" step="0.01" min="5" max="8"></div>
+          <div><label for="calH">Measured height (in)</label><input type="number" id="calH" step="0.01" min="3" max="6"></div>
+          <div><label for="shiftX">Move right (mm)</label><input type="number" id="shiftX" step="0.25" min="-20" max="20"></div>
+          <div><label for="shiftY">Move down (mm)</label><input type="number" id="shiftY" step="0.25" min="-20" max="20"></div>
+        </div>
+        <p class="note" id="calStatus"></p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" id="testBtn" type="button">Print test sheet</button>
+          <button class="btn small" id="calReset" type="button">Reset calibration</button>
+        </div>
+      </div>
+    </details>
   </aside>
 
   <!-- ================= PREVIEW ================= -->
   <main class="preview">
     <div class="actions">
-      <button class="btn primary" id="printBtn" type="button">Print</button>
+      <button class="btn primary" id="printBtn" type="button">Print (Letter)</button>
       <button class="btn" id="pdfBtn" type="button">Download PDF</button>
-      <button class="btn" id="clearBtn2" type="button">Clear message</button>
+      <button class="btn" id="clearAll" type="button">Clear both messages</button>
     </div>
-    <div class="paper-row">
-      <span>Paper</span>
-      <div class="seg" id="paperSeg">
-        <button type="button" data-v="card">Card size</button>
-        <button type="button" data-v="letter">Letter + cut marks</button>
+    <div class="stage">
+      <div class="card-col">
+        <div class="card-title" id="cardTitle">Card 1 · top</div>
+        <canvas id="cardCanvas" width="2001" height="1365" aria-label="Card preview"></canvas>
+      </div>
+      <div class="sheet-col">
+        <div class="card-title">Letter sheet</div>
+        <canvas id="sheetCanvas" width="340" height="440" aria-label="Letter sheet preview — click a card to edit it"></canvas>
       </div>
     </div>
-    <div class="card-wrap">
-      <canvas id="cardCanvas" width="2001" height="1365" aria-label="Card preview"></canvas>
-    </div>
-    <div class="size-label" id="sizeLabel"></div>
+    <div class="size-label">Prints on <b>Letter</b> paper · Margins <b>None</b> · Scale <b>100%</b> · Background graphics <b>on</b> · cut along the lines</div>
   </main>
 </div>
 
-<!-- Only this is printed -->
-<div id="printArea"><canvas id="printCanvas" width="2001" height="1365"></canvas></div>
+<!-- Only this is printed (built just before printing) -->
+<div id="printArea"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -283,40 +304,47 @@
 (function () {
   'use strict';
 
-  // ===================== Constants =====================
-  const CARD_W_IN = 6.67, CARD_H_IN = 4.55, DPI = 300;
-  const W = Math.round(CARD_W_IN * DPI); // 2001
-  const H = Math.round(CARD_H_IN * DPI); // 1365
-  const PT = DPI / 72;                   // pixels per point at 300 DPI
-  const PREF_KEY = 'cardmaker.prefs.v1';
-  // Letter sheet with crop marks for a paper cutter
-  const LETTER_W_IN = 8.5, LETTER_H_IN = 11;
-  const BLEED_IN = 0.0625;   // background extends 1/16 in past the cut so a slightly-off cut leaves no white edge
-  const MARK_GAP_IN = 0.125; // gap between the card edge and the cut marks
-  const MARK_EDGE_IN = 0.25; // marks stop this far from the paper edge (printer safe area)
+  // ===================== Sizes =====================
+  const DPI = 300;
+  const CW = 6.67, CH = 4.55;                 // card, inches
+  const W = Math.round(CW * DPI);             // 2001 px
+  const H = Math.round(CH * DPI);             // 1365 px
+  const PT = DPI / 72;                        // px per point
+  const PAGE_W = 8.5, PAGE_H = 11;            // Letter, inches
+  const GAP = 0.25;                           // space between the two cards, inches
+  const X0 = (PAGE_W - CW) / 2;               // 0.915 in from the left paper edge
+  const Y_TOP = (PAGE_H - (CH * 2 + GAP)) / 2;// 0.825 in from the top paper edge
+  const SLOT_Y = [Y_TOP, Y_TOP + CH + GAP];   // top edge of card 1 and card 2
+  const BLEED_PX = 19;                        // background runs 19 px (≈1/16 in) past each cut line
+  const BLEED = BLEED_PX / DPI;
+  const MARK_GAP = 0.125;                     // cut lines stop this far from the card
+  const MARK_EDGE = 0.25;                     // ...and this far from the paper edge (printer safe area)
+  const MARK_PT = 0.6;                        // cut line thickness, points
+  const PREF_KEY = 'cardmaker.prefs.v2';
 
   const FONTS = [
-    { name: 'Great Vibes',        css: '"Great Vibes", cursive',          kind: 'Script' },
-    { name: 'Parisienne',         css: 'Parisienne, cursive',             kind: 'Script' },
-    { name: 'Dancing Script',     css: '"Dancing Script", cursive',       kind: 'Handwriting' },
-    { name: 'Caveat',             css: 'Caveat, cursive',                 kind: 'Handwriting' },
+    { name: 'Great Vibes',        css: '"Great Vibes", cursive',             kind: 'Script' },
+    { name: 'Parisienne',         css: 'Parisienne, cursive',                kind: 'Script' },
+    { name: 'Dancing Script',     css: '"Dancing Script", cursive',          kind: 'Handwriting' },
+    { name: 'Caveat',             css: 'Caveat, cursive',                    kind: 'Handwriting' },
     { name: 'Playfair Display',   css: '"Playfair Display", Georgia, serif', kind: 'Serif' },
     { name: 'Cormorant Garamond', css: '"Cormorant Garamond", Georgia, serif', kind: 'Serif' },
-    { name: 'Lora',               css: 'Lora, Georgia, serif',            kind: 'Serif' },
-    { name: 'Montserrat',         css: 'Montserrat, Arial, sans-serif',   kind: 'Sans' },
-    { name: 'Georgia',            css: 'Georgia, serif',                  kind: 'System' }
+    { name: 'Lora',               css: 'Lora, Georgia, serif',               kind: 'Serif' },
+    { name: 'Montserrat',         css: 'Montserrat, Arial, sans-serif',      kind: 'Sans' },
+    { name: 'Georgia',            css: 'Georgia, serif',                     kind: 'System' }
   ];
-
   const COLORS = ['#2b2522', '#000000', '#5a3e36', '#8a1c3b', '#b0475f', '#1d2b4f', '#2f5d3a', '#b8913a', '#e2c27a', '#ffffff'];
 
   const DEFAULTS = {
-    bg: 'builtin:cream-gold', fit: 'cover', paper: 'card',
+    bg: 'builtin:cream-gold', fit: 'cover',
     font: 'Great Vibes', bold: false, italic: false, size: 22, color: '#2b2522',
     align: 'center', x: 50, y: 50, width: 78, lineHeight: 1.3
   };
+  // Shared between the two cards when "Same design" is on. Size and position stay per card.
+  const SHARED_KEYS = ['bg', 'fit', 'font', 'bold', 'italic', 'color', 'align', 'width', 'lineHeight'];
+  const CAL_DEFAULT = { calW: CW, calH: CH, shiftX: 0, shiftY: 0 };
 
-  // ===================== Built-in backgrounds (drawn in code, always available offline) =====================
-  const GOLD = '#b8913a';
+  // ===================== Built-in backgrounds (drawn in code) =====================
   function doubleBorder(ctx, color, outerInset, outerW, gap, innerW) {
     ctx.strokeStyle = color;
     ctx.lineWidth = outerW;
@@ -326,18 +354,13 @@
     ctx.strokeRect(i2, i2, W - i2 * 2, H - i2 * 2);
   }
   function leaf(ctx, x, y, len, angle, color) {
-    ctx.save();
-    ctx.translate(x, y); ctx.rotate(angle);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, 0);
     ctx.quadraticCurveTo(len * 0.5, -len * 0.38, len, 0);
     ctx.quadraticCurveTo(len * 0.5, len * 0.38, 0, 0);
-    ctx.fill();
-    ctx.restore();
+    ctx.fill(); ctx.restore();
   }
   function leafyBand(ctx, yBase, dir) {
-    // dir = +1 for top band (grows down), -1 for bottom band (grows up)
     const greens = ['#7fae6e', '#9cc58a', '#5e8f52', '#b5d6a6'];
     let k = 0;
     for (let x = 40; x < W; x += 74) {
@@ -349,7 +372,6 @@
       } else {
         leaf(ctx, x + jitter, y, 46 + (k % 5) * 6, (k % 2 ? -0.6 : 0.6) + dir * 0.2, greens[k % greens.length]);
       }
-      // small accent dot
       ctx.fillStyle = '#c9e2bd';
       ctx.beginPath(); ctx.arc(x + 36, yBase + dir * (20 + ((k * 29) % 90)), 6, 0, Math.PI * 2); ctx.fill();
       k++;
@@ -358,8 +380,7 @@
   const BUILTINS = [
     { id: 'builtin:white', name: 'Plain white', draw(ctx) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); } },
     { id: 'builtin:cream-gold', name: 'Cream & gold', draw(ctx) {
-        ctx.fillStyle = '#fbf6e9'; ctx.fillRect(0, 0, W, H);
-        doubleBorder(ctx, GOLD, 60, 10, 30, 4);
+        ctx.fillStyle = '#fbf6e9'; ctx.fillRect(0, 0, W, H); doubleBorder(ctx, '#b8913a', 60, 10, 30, 4);
       } },
     { id: 'builtin:pink-blue', name: 'Pink to blue', draw(ctx) {
         const g = ctx.createLinearGradient(0, 0, W, H);
@@ -367,36 +388,40 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       } },
     { id: 'builtin:leafy', name: 'Green leaves', draw(ctx) {
-        ctx.fillStyle = '#eef6e9'; ctx.fillRect(0, 0, W, H);
-        leafyBand(ctx, 0, +1);
-        leafyBand(ctx, H, -1);
+        ctx.fillStyle = '#eef6e9'; ctx.fillRect(0, 0, W, H); leafyBand(ctx, 0, +1); leafyBand(ctx, H, -1);
       } },
     { id: 'builtin:navy-gold', name: 'Navy & gold', dark: true, draw(ctx) {
-        ctx.fillStyle = '#1d2b4f'; ctx.fillRect(0, 0, W, H);
-        doubleBorder(ctx, '#c9a24d', 60, 10, 30, 4);
+        ctx.fillStyle = '#1d2b4f'; ctx.fillRect(0, 0, W, H); doubleBorder(ctx, '#c9a24d', 60, 10, 30, 4);
       } }
   ];
 
   // ===================== State =====================
-  const state = Object.assign({}, DEFAULTS, { text: '' });
-  let repoBackgrounds = [];   // {id, name, src}
-  let uploadBackgrounds = []; // {id, name, url}
-  const imageCache = new Map(); // id -> {img, tainted}
-  let textBox = null;         // last drawn text box in card px (for drag)
-  let overflow = false;
+  const cards = [Object.assign({ text: '' }, DEFAULTS), Object.assign({ text: '' }, DEFAULTS)];
+  let active = 0;
+  const cur = () => cards[active];
+  const settings = Object.assign({ shared: true, blankEmpty: true }, CAL_DEFAULT);
+  let repoBackgrounds = [], uploadBackgrounds = [];
+  const imageCache = new Map();  // id -> {img}
+  const loading = new Set();
+  let lastBox = null;            // text box of the active card (card px), for dragging
 
-  // ===================== Preferences (font, size, colour, background) =====================
+  // ===================== Preferences =====================
   function loadPrefs() {
     try {
-      const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-      ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit', 'paper'].forEach(k => { if (p[k] !== undefined) state[k] = p[k]; });
-    } catch (e) { /* storage unavailable: use defaults */ }
+      const p = JSON.parse(localStorage.getItem(PREF_KEY) || localStorage.getItem('cardmaker.prefs.v1') || '{}');
+      ['font', 'size', 'color', 'bold', 'italic', 'bg', 'fit'].forEach(k => {
+        if (p[k] !== undefined) cards.forEach(c => { c[k] = p[k]; });
+      });
+      ['shared', 'blankEmpty', 'calW', 'calH', 'shiftX', 'shiftY'].forEach(k => { if (p[k] !== undefined) settings[k] = p[k]; });
+    } catch (e) { /* storage unavailable */ }
   }
   function savePrefs() {
     try {
+      const c = cur();
       localStorage.setItem(PREF_KEY, JSON.stringify({
-        font: state.font, size: state.size, color: state.color,
-        bold: state.bold, italic: state.italic, bg: state.bg, fit: state.fit, paper: state.paper
+        font: c.font, size: c.size, color: c.color, bold: c.bold, italic: c.italic, bg: c.bg, fit: c.fit,
+        shared: settings.shared, blankEmpty: settings.blankEmpty,
+        calW: settings.calW, calH: settings.calH, shiftX: settings.shiftX, shiftY: settings.shiftY
       }));
     } catch (e) { /* ignore */ }
   }
@@ -423,203 +448,354 @@
   }
   async function dbPut(rec) {
     const db = await openDB();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-    });
+    return new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   }
   async function dbDel(id) {
     const db = await openDB();
-    return new Promise((res, rej) => {
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-    });
+    return new Promise((res, rej) => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
   }
 
   // ===================== DOM =====================
   const $ = id => document.getElementById(id);
-  const canvas = $('cardCanvas');
-  const ctx = canvas.getContext('2d');
+  const canvas = $('cardCanvas'), ctx = canvas.getContext('2d');
+  const sheet = $('sheetCanvas'), sctx = sheet.getContext('2d');
   const els = {
     message: $('message'), font: $('font'), bold: $('bold'), italic: $('italic'),
     size: $('size'), sizeNum: $('sizeNum'), posY: $('posY'), posX: $('posX'),
-    boxW: $('boxW'), lineH: $('lineH'), guides: $('guides')
+    boxW: $('boxW'), lineH: $('lineH'), guides: $('guides'), shared: $('shared'), blankEmpty: $('blankEmpty'),
+    calW: $('calW'), calH: $('calH'), shiftX: $('shiftX'), shiftY: $('shiftY')
   };
 
-  // ===================== Image loading =====================
+  // ===================== Images =====================
   function isCrossOrigin(src) {
-    try {
-      const u = new URL(src, location.href);
-      return /^https?:$/.test(u.protocol) && u.origin !== location.origin;
-    } catch (e) { return false; }
+    try { const u = new URL(src, location.href); return /^https?:$/.test(u.protocol) && u.origin !== location.origin; }
+    catch (e) { return false; }
+  }
+  function srcFor(id) {
+    const r = repoBackgrounds.find(b => b.id === id); if (r) return r.src;
+    const u = uploadBackgrounds.find(b => b.id === id); if (u) return u.url;
+    return null;
   }
   function loadImage(src) {
-    // Try CORS first so the canvas stays exportable; fall back to a plain load (preview + print still work).
     return new Promise((resolve, reject) => {
       const tryLoad = (cors) => {
         const img = new Image();
         if (cors) img.crossOrigin = 'anonymous';
-        img.onload = () => resolve({ img, tainted: !cors && isCrossOrigin(src) || location.protocol === 'file:' && !/^(blob:|data:)/.test(src) });
+        img.onload = () => resolve({ img });
         img.onerror = () => (cors ? tryLoad(false) : reject(new Error('Could not load ' + src)));
         img.src = src;
       };
       tryLoad(isCrossOrigin(src));
     });
   }
-  async function getBgImage(id) {
+  // Returns the cached image or null; starts loading and re-renders when ready.
+  function bgEntry(id) {
+    if (id.startsWith('builtin:')) return null;
     if (imageCache.has(id)) return imageCache.get(id);
-    let src = null;
-    const r = repoBackgrounds.find(b => b.id === id);
-    const u = uploadBackgrounds.find(b => b.id === id);
-    if (r) src = r.src; else if (u) src = u.url;
-    if (!src) return null;
-    const entry = await loadImage(src);
-    imageCache.set(id, entry);
-    return entry;
+    const src = srcFor(id);
+    if (src && !loading.has(id)) {
+      loading.add(id);
+      loadImage(src).then(e => { imageCache.set(id, e); }).catch(() => {}).finally(() => { loading.delete(id); render(); });
+    }
+    return null;
+  }
+  async function ensureImages() {
+    const ids = [...new Set(cards.map(c => c.bg))].filter(id => !id.startsWith('builtin:') && !imageCache.has(id));
+    await Promise.all(ids.map(async id => {
+      const src = srcFor(id); if (!src) return;
+      try { imageCache.set(id, await loadImage(src)); } catch (e) {}
+    }));
+  }
+  async function ensureFonts() {
+    if (!document.fonts) return;
+    await Promise.all(cards.map(c => document.fonts.load(fontString(c, 40), c.text || 'Abc').catch(() => {})));
+    await document.fonts.ready;
   }
 
-  // ===================== Rendering =====================
-  function fontString(sizePx) {
-    const f = FONTS.find(x => x.name === state.font) || FONTS[0];
-    return `${state.italic ? 'italic ' : ''}${state.bold ? '700 ' : '400 '}${sizePx}px ${f.css}`;
+  // ===================== Drawing a card (card pixel coordinates 0..W, 0..H) =====================
+  function fontString(st, sizePx) {
+    const f = FONTS.find(x => x.name === st.font) || FONTS[0];
+    return `${st.italic ? 'italic ' : ''}${st.bold ? '700 ' : '400 '}${sizePx}px ${f.css}`;
   }
-
+  function breakWord(c, word, maxWidth, out) {
+    let chunk = '';
+    for (const ch of word) {
+      if (c.measureText(chunk + ch).width > maxWidth && chunk) { out.push(chunk); chunk = ch; }
+      else chunk += ch;
+    }
+    return chunk;
+  }
   function wrapText(c, text, maxWidth) {
     const out = [];
-    const paragraphs = text.replace(/\r\n?/g, '\n').split('\n');
-    for (const para of paragraphs) {
+    for (const para of text.replace(/\r\n?/g, '\n').split('\n')) {
       if (para.trim() === '') { out.push(''); continue; }
-      const words = para.split(/(\s+)/).filter(s => s.length);
+      const words = para.trim().split(/\s+/);
       let line = '';
-      for (const token of words) {
-        const test = line + token;
-        if (c.measureText(test.trimEnd()).width <= maxWidth || line.trim() === '') {
-          if (c.measureText(test.trimEnd()).width > maxWidth && line.trim() === '' && !/^\s+$/.test(token)) {
-            // A single word longer than the line: break it by characters
-            let chunk = '';
-            for (const ch of token) {
-              if (c.measureText(chunk + ch).width > maxWidth && chunk) { out.push(chunk); chunk = ch; }
-              else chunk += ch;
-            }
-            line = chunk;
-          } else {
-            line = test;
-          }
-        } else {
-          out.push(line.trimEnd());
-          line = /^\s+$/.test(token) ? '' : token;
-          if (c.measureText(line).width > maxWidth) {
-            let chunk = '';
-            for (const ch of line) {
-              if (c.measureText(chunk + ch).width > maxWidth && chunk) { out.push(chunk); chunk = ch; }
-              else chunk += ch;
-            }
-            line = chunk;
-          }
-        }
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (c.measureText(test).width <= maxWidth) { line = test; continue; }
+        if (line) out.push(line);
+        line = c.measureText(w).width > maxWidth ? breakWord(c, w, maxWidth, out) : w;
       }
-      out.push(line.trimEnd());
+      out.push(line);
     }
     return out;
   }
-
-  function drawBackground(c, bgEntry) {
-    const b = BUILTINS.find(x => x.id === state.bg);
-    if (b) { b.draw(c); return; }
-    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
-    if (!bgEntry) return;
-    const img = bgEntry.img;
-    const iw = img.naturalWidth, ih = img.naturalHeight;
-    if (state.fit === 'stretch') {
-      c.drawImage(img, 0, 0, W, H);
-    } else { // cover / crop
-      const s = Math.max(W / iw, H / ih);
-      const sw = W / s, sh = H / s;
-      c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
-    }
-  }
-
-  function measureLayout(c, sizePt) {
+  function measureLayout(c, st, sizePt) {
     const sizePx = sizePt * PT;
-    c.font = fontString(sizePx);
-    const boxW = W * state.width / 100;
-    const lines = wrapText(c, state.text, boxW);
-    const lineGap = sizePx * state.lineHeight;
+    c.font = fontString(st, sizePx);
+    const boxW = W * st.width / 100;
+    const lines = wrapText(c, st.text, boxW);
+    const lineGap = sizePx * st.lineHeight;
     const blockH = lines.length ? sizePx + (lines.length - 1) * lineGap : sizePx;
     return { sizePx, boxW, lines, lineGap, blockH };
   }
-
-  function drawText(c, showGuides) {
-    const L = measureLayout(c, state.size);
-    const cx = W * state.x / 100, cy = H * state.y / 100;
-    const left = cx - L.boxW / 2;
-    const top = cy - L.blockH / 2;
-    c.fillStyle = state.color;
-    c.textBaseline = 'middle';
-    c.textAlign = state.align;
-    const ax = state.align === 'left' ? left : state.align === 'right' ? left + L.boxW : cx;
+  function drawBackground(c, st) {
+    const b = BUILTINS.find(x => x.id === st.bg);
+    if (b) { b.draw(c); return; }
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+    const e = bgEntry(st.bg);
+    if (!e) return;
+    const img = e.img, iw = img.naturalWidth, ih = img.naturalHeight;
+    if (st.fit === 'stretch') c.drawImage(img, 0, 0, W, H);
+    else {
+      const s = Math.max(W / iw, H / ih), sw = W / s, sh = H / s;
+      c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+    }
+  }
+  function drawText(c, st, showGuides) {
+    const L = measureLayout(c, st, st.size);
+    const cx = W * st.x / 100, cy = H * st.y / 100;
+    const left = cx - L.boxW / 2, top = cy - L.blockH / 2;
+    c.fillStyle = st.color; c.textBaseline = 'middle'; c.textAlign = st.align;
+    const ax = st.align === 'left' ? left : st.align === 'right' ? left + L.boxW : cx;
     L.lines.forEach((ln, i) => c.fillText(ln, ax, top + L.sizePx / 2 + i * L.lineGap));
-
     const pad = 24;
-    textBox = { x: left - pad, y: top - pad, w: L.boxW + pad * 2, h: L.blockH + pad * 2 };
-    overflow = top < 0 || top + L.blockH > H || left < 0 || left + L.boxW > W;
-
+    const box = { x: left - pad, y: top - pad, w: L.boxW + pad * 2, h: L.blockH + pad * 2 };
     if (showGuides) {
-      c.save();
-      c.setLineDash([18, 12]);
-      c.lineWidth = 3;
-      c.strokeStyle = 'rgba(176,71,95,.55)';
-      c.strokeRect(textBox.x, textBox.y, textBox.w, textBox.h);
-      c.restore();
+      c.save(); c.setLineDash([18, 12]); c.lineWidth = 3; c.strokeStyle = 'rgba(176,71,95,.55)';
+      c.strokeRect(box.x, box.y, box.w, box.h); c.restore();
     }
+    return { box, overflow: top < 0 || top + L.blockH > H || left < 0 || left + L.boxW > W };
+  }
+  function drawCard(c, st, showGuides) {
+    drawBackground(c, st);
+    return drawText(c, st, showGuides && st.text.trim() !== '');
+  }
+  const hasText = i => cards[i].text.trim() !== '';
+  const slotPrinted = i => i === 0 || hasText(1) || !settings.blankEmpty;
+
+  // Full-resolution card with bleed (edge pixels stretched outward)
+  function cardWithBleed(st) {
+    const card = document.createElement('canvas'); card.width = W; card.height = H;
+    drawCard(card.getContext('2d'), st, false);
+    const b = BLEED_PX;
+    const out = document.createElement('canvas'); out.width = W + 2 * b; out.height = H + 2 * b;
+    const o = out.getContext('2d');
+    o.drawImage(card, 0, 0, W, 1, b, 0, W, b);
+    o.drawImage(card, 0, H - 1, W, 1, b, H + b, W, b);
+    o.drawImage(card, 0, 0, 1, H, 0, b, b, H);
+    o.drawImage(card, W - 1, 0, 1, H, W + b, b, b, H);
+    o.drawImage(card, 0, 0, 1, 1, 0, 0, b, b);
+    o.drawImage(card, W - 1, 0, 1, 1, W + b, 0, b, b);
+    o.drawImage(card, 0, H - 1, 1, 1, 0, H + b, b, b);
+    o.drawImage(card, W - 1, H - 1, 1, 1, W + b, H + b, b, b);
+    o.drawImage(card, b, b);
+    return out;
   }
 
-  async function renderTo(c, showGuides) {
-    let entry = null;
-    if (!state.bg.startsWith('builtin:')) {
-      try { entry = await getBgImage(state.bg); } catch (e) { entry = null; }
+  // ===================== Sheet geometry (inches from the top-left paper corner) =====================
+  // Printer calibration: scale about the page centre so the printed card measures exactly 6.67 x 4.55 in,
+  // then shift by the entered millimetres.
+  function calib() {
+    const sx = CW / (settings.calW > 0 ? settings.calW : CW);
+    const sy = CH / (settings.calH > 0 ? settings.calH : CH);
+    const dx = (settings.shiftX || 0) / 25.4, dy = (settings.shiftY || 0) / 25.4;
+    return {
+      sx, sy,
+      x: v => (v - PAGE_W / 2) * sx + PAGE_W / 2 + dx,
+      y: v => (v - PAGE_H / 2) * sy + PAGE_H / 2 + dy
+    };
+  }
+  // Cut lines as segments [x1, y1, x2, y2] in true inches (before calibration).
+  function cutLines(printed) {
+    const segs = [];
+    const xL = X0, xR = X0 + CW;
+    printed.forEach((on, i) => {
+      if (!on) return;
+      const y0 = SLOT_Y[i], y1 = y0 + CH;
+      for (const y of [y0, y1]) {                      // horizontal lines in the side margins
+        segs.push([MARK_EDGE, y, xL - MARK_GAP, y]);
+        segs.push([xR + MARK_GAP, y, PAGE_W - MARK_EDGE, y]);
+      }
+    });
+    for (const x of [xL, xR]) {                        // vertical lines above and below the cards
+      segs.push([x, MARK_EDGE, x, SLOT_Y[0] - MARK_GAP]);
+      if (printed[1]) segs.push([x, SLOT_Y[1] + CH + MARK_GAP, x, PAGE_H - MARK_EDGE]);
+      else segs.push([x, SLOT_Y[0] + CH + MARK_GAP, x, SLOT_Y[0] + CH + MARK_GAP + 1]);
     }
-    drawBackground(c, entry);
-    drawText(c, showGuides);
-    return entry;
+    return segs;
   }
 
+  // ===================== Preview rendering =====================
   let rafPending = false;
   function render() {
     if (rafPending) return;
     rafPending = true;
-    requestAnimationFrame(async () => {
+    requestAnimationFrame(() => {
       rafPending = false;
-      await renderTo(ctx, els.guides.checked && state.text.trim() !== '');
-      $('overflowWarn').classList.toggle('show', overflow && state.text.trim() !== '');
+      const r = drawCard(ctx, cur(), els.guides.checked);
+      lastBox = r.box;
+      $('overflowWarn').classList.toggle('show', r.overflow && hasText(active));
+      $('blankInfo').classList.toggle('show', active === 1 && !hasText(1) && settings.blankEmpty);
+      document.querySelectorAll('#cardTabs .dot').forEach((d, i) => d.classList.toggle('has', hasText(i)));
+      drawSheetPreview();
     });
   }
-
-  // Make sure web fonts are ready before drawing (canvas does not wait for them)
-  function ensureFontThenRender() {
-    const f = FONTS.find(x => x.name === state.font);
-    render();
-    if (document.fonts && f) {
-      document.fonts.load(fontString(40), state.text || 'Abc').then(render).catch(() => {});
-    }
+  function drawSheetPreview() {
+    const k = sheet.width / PAGE_W; // px per inch on the thumbnail
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, sheet.width, sheet.height);
+    const printed = [0, 1].map(slotPrinted);
+    [0, 1].forEach(i => {
+      const x = X0 * k, y = SLOT_Y[i] * k, w = CW * k, h = CH * k;
+      if (printed[i]) {
+        sctx.save();
+        sctx.translate(x, y); sctx.scale(w / W, h / H);
+        drawCard(sctx, cards[i], false);
+        sctx.restore();
+      } else {
+        sctx.save(); sctx.setLineDash([4, 3]); sctx.strokeStyle = '#c9c0bb'; sctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
+        sctx.fillStyle = '#a8a29e'; sctx.font = '13px system-ui, sans-serif'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+        sctx.fillText('Blank', x + w / 2, y + h / 2); sctx.restore();
+      }
+      if (i === active) {
+        sctx.save(); sctx.strokeStyle = '#b0475f'; sctx.lineWidth = 3; sctx.strokeRect(x - 2, y - 2, w + 4, h + 4); sctx.restore();
+      }
+    });
+    sctx.strokeStyle = '#000'; sctx.lineWidth = 1; sctx.beginPath();
+    cutLines(printed).forEach(([a, b, c, d]) => { sctx.moveTo(a * k, b * k); sctx.lineTo(c * k, d * k); });
+    sctx.stroke();
   }
 
-  // Clean full-resolution render for print / PDF (no guides)
-  async function renderClean() {
-    const off = document.createElement('canvas');
-    off.width = W; off.height = H;
-    const entry = await renderTo(off.getContext('2d'), false);
-    return { canvas: off, tainted: !!(entry && entry.tainted) };
+  // ===================== Print (vector cut lines at exact inch positions) =====================
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgLines(svg, segs, cal) {
+    for (const [a, b, c, d] of segs) {
+      const l = document.createElementNS(SVG_NS, 'line');
+      l.setAttribute('x1', cal.x(a)); l.setAttribute('y1', cal.y(b));
+      l.setAttribute('x2', cal.x(c)); l.setAttribute('y2', cal.y(d));
+      l.setAttribute('stroke', '#000'); l.setAttribute('stroke-width', MARK_PT / 72);
+      svg.appendChild(l);
+    }
+  }
+  function svgText(svg, x, y, text, size, color, anchor) {
+    const t = document.createElementNS(SVG_NS, 'text');
+    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', size);
+    t.setAttribute('font-family', 'Arial, sans-serif'); t.setAttribute('fill', color);
+    t.setAttribute('text-anchor', anchor || 'middle'); t.textContent = text;
+    svg.appendChild(t);
+  }
+  function newSvg() {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${PAGE_W} ${PAGE_H}`);
+    svg.setAttribute('width', PAGE_W + 'in'); svg.setAttribute('height', PAGE_H + 'in');
+    svg.style.left = '0'; svg.style.top = '0';
+    return svg;
+  }
+  function buildPrintArea(test) {
+    const area = $('printArea'); area.innerHTML = '';
+    const cal = calib();
+    const printed = test ? [true, true] : [0, 1].map(slotPrinted);
+    if (!test) {
+      printed.forEach((on, i) => {
+        if (!on) return;
+        const c = cardWithBleed(cards[i]);
+        c.style.left = cal.x(X0 - BLEED) + 'in';
+        c.style.top = cal.y(SLOT_Y[i] - BLEED) + 'in';
+        c.style.width = (CW + 2 * BLEED) * cal.sx + 'in';
+        c.style.height = (CH + 2 * BLEED) * cal.sy + 'in';
+        area.appendChild(c);
+      });
+    }
+    const svg = newSvg();
+    svgLines(svg, cutLines(printed), cal);
+    if (test) {
+      [0, 1].forEach(i => {
+        const r = document.createElementNS(SVG_NS, 'rect');
+        r.setAttribute('x', cal.x(X0)); r.setAttribute('y', cal.y(SLOT_Y[i]));
+        r.setAttribute('width', CW * cal.sx); r.setAttribute('height', CH * cal.sy);
+        r.setAttribute('fill', 'none'); r.setAttribute('stroke', '#999'); r.setAttribute('stroke-width', 0.4 / 72);
+        r.setAttribute('stroke-dasharray', '0.05 0.05');
+        svg.appendChild(r);
+      });
+      const cx = PAGE_W / 2, cy = SLOT_Y[0] + CH / 2;
+      svgText(svg, cx, cy - 1.2, 'CUT-LINE TEST SHEET', 0.2, '#000');
+      svgText(svg, cx, cy - 0.7, 'Left line to right line should measure 6.67 in', 0.14, '#333');
+      svgText(svg, cx, cy - 0.45, 'Top line to bottom line should measure 4.55 in', 0.14, '#333');
+      svgText(svg, cx, cy - 0.1, `Left cut line should be ${X0.toFixed(3)} in (${(X0 * 25.4).toFixed(1)} mm) from the left paper edge`, 0.12, '#333');
+      svgText(svg, cx, cy + 0.15, `Top cut line should be ${Y_TOP.toFixed(3)} in (${(Y_TOP * 25.4).toFixed(1)} mm) from the top paper edge`, 0.12, '#333');
+      svgText(svg, cx, cy + 0.55, 'Enter what you measure under “Printing & cut-line calibration”.', 0.12, '#333');
+      svgText(svg, cx, cy + 0.8, `Current calibration: width ${(+settings.calW).toFixed(3)} in, height ${(+settings.calH).toFixed(3)} in, move ${settings.shiftX} mm right, ${settings.shiftY} mm down`, 0.1, '#666');
+      // 1-inch reference bar
+      const by = SLOT_Y[1] + CH / 2;
+      svgLines(svg, [[cx - 0.5, by, cx + 0.5, by], [cx - 0.5, by - 0.08, cx - 0.5, by + 0.08], [cx + 0.5, by - 0.08, cx + 0.5, by + 0.08]], cal);
+      svgText(svg, cal.x(cx), cal.y(by) - 0.15, '1 inch', 0.12, '#333');
+    } else {
+      svgText(svg, PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, 'Cut on the lines · each card 6.67 × 4.55 in', 0.09, '#9a9a9a');
+    }
+    area.appendChild(svg);
+  }
+  function printNow() {
+    const area = $('printArea');
+    area.dataset.keep = '1';          // stop the beforeprint handler rebuilding it
+    window.print();
+    setTimeout(() => { delete area.dataset.keep; }, 1000);
+  }
+  async function doPrint() {
+    await ensureImages(); await ensureFonts();
+    buildPrintArea(false);
+    printNow();
+  }
+  function doTestPrint() {
+    buildPrintArea(true);
+    printNow();
+  }
+
+  // ===================== PDF (Letter, vector cut lines) =====================
+  async function doPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) { alert('The PDF tool could not load. Check your internet connection and try again.'); return; }
+    await ensureImages(); await ensureFonts();
+    const cal = calib();
+    const printed = [0, 1].map(slotPrinted);
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter', compress: true });
+    for (const i of [0, 1]) {
+      if (!printed[i]) continue;
+      let dataUrl;
+      try { dataUrl = cardWithBleed(cards[i]).toDataURL('image/jpeg', 0.95); }
+      catch (e) {
+        alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
+        return;
+      }
+      doc.addImage(dataUrl, 'JPEG', cal.x(X0 - BLEED), cal.y(SLOT_Y[i] - BLEED),
+        (CW + 2 * BLEED) * cal.sx, (CH + 2 * BLEED) * cal.sy, undefined, 'FAST');
+    }
+    doc.setDrawColor(0); doc.setLineWidth(MARK_PT / 72);
+    cutLines(printed).forEach(([a, b, c, d]) => doc.line(cal.x(a), cal.y(b), cal.x(c), cal.y(d)));
+    doc.setFontSize(6.5); doc.setTextColor(154);
+    doc.text('Cut on the lines · each card 6.67 x 4.55 in', PAGE_W / 2, PAGE_H - MARK_EDGE + 0.02, { align: 'center' });
+    doc.setProperties({ title: 'Gift cards' });
+    const d = new Date(), pad = n => String(n).padStart(2, '0');
+    doc.save(`cards-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.pdf`);
   }
 
   // ===================== Gallery UI =====================
   function thumbButton(item, imgEl, deletable) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'thumb'; b.dataset.id = item.id; b.title = item.name;
-    imgEl.classList.add('img');
-    b.appendChild(imgEl);
-    const s = document.createElement('span'); s.className = 'name'; s.textContent = item.name;
-    b.appendChild(s);
+    imgEl.classList.add('img'); b.appendChild(imgEl);
+    const s = document.createElement('span'); s.className = 'name'; s.textContent = item.name; b.appendChild(s);
     b.addEventListener('click', () => selectBg(item.id));
     if (deletable) {
       const d = document.createElement('button');
@@ -628,10 +804,9 @@
         ev.stopPropagation();
         if (!confirm(`Delete "${item.name}" from this browser?`)) return;
         try { await dbDel(item.id); } catch (e) {}
-        URL.revokeObjectURL(item.url);
-        imageCache.delete(item.id);
+        URL.revokeObjectURL(item.url); imageCache.delete(item.id);
         uploadBackgrounds = uploadBackgrounds.filter(x => x.id !== item.id);
-        if (state.bg === item.id) state.bg = DEFAULTS.bg;
+        cards.forEach(c => { if (c.bg === item.id) c.bg = DEFAULTS.bg; });
         buildUploadGallery(); markSelected(); savePrefs(); render();
       });
       b.appendChild(d);
@@ -641,20 +816,15 @@
   function buildBuiltinGallery() {
     const g = $('galBuiltin'); g.innerHTML = '';
     BUILTINS.forEach(item => {
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      item.draw(c.getContext('2d'));
-      const small = document.createElement('img');
-      small.src = c.toDataURL('image/png');
-      small.alt = item.name;
+      const c = document.createElement('canvas'); c.width = W; c.height = H; item.draw(c.getContext('2d'));
+      const small = document.createElement('img'); small.src = c.toDataURL('image/png'); small.alt = item.name;
       g.appendChild(thumbButton(item, small, false));
     });
   }
   function buildRepoGallery() {
     const g = $('galRepo'); g.innerHTML = '';
     repoBackgrounds.forEach(item => {
-      const im = document.createElement('img');
-      im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
+      const im = document.createElement('img'); im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
       g.appendChild(thumbButton(item, im, false));
     });
   }
@@ -670,22 +840,20 @@
     });
   }
   function markSelected() {
-    document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('on', t.dataset.id === state.bg));
+    document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('on', t.dataset.id === cur().bg));
   }
-  // Keep text readable: on a dark built-in background switch dark text to gold, and back again.
   function luminance(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return 0.5;
     const n = parseInt(m[1], 16);
     return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
   }
   function selectBg(id) {
-    const b = BUILTINS.find(x => x.id === id);
-    if (b && b.dark && luminance(state.color) < 0.5) state.color = '#e2c27a';
-    else if (b && !b.dark && luminance(state.color) > 0.85) state.color = DEFAULTS.color;
-    syncColor();
-    state.bg = id; markSelected(); savePrefs(); render();
+    const st = cur(), b = BUILTINS.find(x => x.id === id);
+    if (b && b.dark && luminance(st.color) < 0.5) st.color = '#e2c27a';
+    else if (b && !b.dark && luminance(st.color) > 0.85) st.color = DEFAULTS.color;
+    st.bg = id;
+    changed();
   }
-
   async function loadRepoBackgrounds() {
     const note = $('repoNote');
     try {
@@ -694,8 +862,7 @@
       const data = await res.json();
       const list = Array.isArray(data) ? data : (data.backgrounds || []);
       repoBackgrounds = list.filter(e => e && (e.file || e.url)).map(e => ({
-        id: 'repo:' + (e.file || e.url),
-        name: e.name || e.file || 'Background',
+        id: 'repo:' + (e.file || e.url), name: e.name || e.file || 'Background',
         src: e.url ? e.url : 'backgrounds/' + encodeURI(e.file)
       }));
       note.textContent = repoBackgrounds.length ? '' : 'No images listed in backgrounds/backgrounds.json yet.';
@@ -707,267 +874,185 @@
     }
     buildRepoGallery();
   }
-
   async function loadUploads() {
     const recs = await dbAll();
     recs.sort((a, b) => a.created - b.created);
     uploadBackgrounds = recs.map(r => ({ id: r.id, name: r.name, url: URL.createObjectURL(r.blob) }));
     buildUploadGallery();
   }
-
   async function handleUpload(file) {
     if (!file || !file.type.startsWith('image/')) return;
     const id = 'upload:' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
     const name = file.name.replace(/\.[^.]+$/, '');
-    const rec = { id, name, blob: file, created: Date.now() };
-    try { await dbPut(rec); }
+    try { await dbPut({ id, name, blob: file, created: Date.now() }); }
     catch (e) { alert('This browser could not save the upload permanently, so it will only last until you close the page.'); }
     uploadBackgrounds.push({ id, name, url: URL.createObjectURL(file) });
-    buildUploadGallery();
-    selectBg(id);
+    buildUploadGallery(); selectBg(id);
   }
 
-  // ===================== Controls wiring =====================
+  // ===================== Controls =====================
   function setSeg(segId, value) {
-    document.querySelectorAll(`#${segId} button`).forEach(b => b.classList.toggle('on', b.dataset.v === value));
+    document.querySelectorAll(`#${segId} button`).forEach(b => b.classList.toggle('on', b.dataset.v === String(value)));
   }
   function buildSwatches() {
     const wrap = $('swatches'); wrap.innerHTML = '';
     COLORS.forEach(col => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'swatch'; b.style.background = col; b.dataset.c = col; b.title = col;
-      b.addEventListener('click', () => { state.color = col; syncColor(); savePrefs(); render(); });
+      b.addEventListener('click', () => { cur().color = col; changed(); });
       wrap.appendChild(b);
     });
     const pick = document.createElement('input');
     pick.type = 'color'; pick.id = 'colorPick'; pick.title = 'Custom colour';
-    pick.addEventListener('input', () => { state.color = pick.value; syncColor(); savePrefs(); render(); });
+    pick.addEventListener('input', () => { cur().color = pick.value; changed(); });
     wrap.appendChild(pick);
   }
-  function syncColor() {
-    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s.dataset.c.toLowerCase() === state.color.toLowerCase()));
-    const p = $('colorPick'); if (p) p.value = state.color;
-  }
   function syncControls() {
-    els.message.value = state.text;
-    els.font.value = state.font;
-    els.bold.checked = state.bold; els.italic.checked = state.italic;
-    els.size.value = state.size; els.sizeNum.value = state.size;
-    els.posY.value = state.y; els.posX.value = state.x;
-    els.boxW.value = state.width; els.lineH.value = state.lineHeight;
-    $('posYOut').textContent = Math.round(state.y) + '%';
-    $('posXOut').textContent = Math.round(state.x) + '%';
-    $('boxWOut').textContent = Math.round(state.width) + '%';
-    $('lineHOut').textContent = Number(state.lineHeight).toFixed(2);
-    setSeg('alignSeg', state.align); setSeg('fitSeg', state.fit);
-    syncColor(); markSelected();
+    const st = cur();
+    els.message.value = st.text;
+    els.font.value = st.font;
+    els.bold.checked = st.bold; els.italic.checked = st.italic;
+    els.size.value = st.size; els.sizeNum.value = st.size;
+    els.posY.value = st.y; els.posX.value = st.x; els.boxW.value = st.width; els.lineH.value = st.lineHeight;
+    $('posYOut').textContent = Math.round(st.y) + '%';
+    $('posXOut').textContent = Math.round(st.x) + '%';
+    $('boxWOut').textContent = Math.round(st.width) + '%';
+    $('lineHOut').textContent = Number(st.lineHeight).toFixed(2);
+    setSeg('alignSeg', st.align); setSeg('fitSeg', st.fit); setSeg('cardTabs', active);
+    document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('on', s.dataset.c.toLowerCase() === st.color.toLowerCase()));
+    const p = $('colorPick'); if (p) p.value = st.color;
+    els.shared.checked = settings.shared; els.blankEmpty.checked = settings.blankEmpty;
+    els.calW.value = settings.calW; els.calH.value = settings.calH;
+    els.shiftX.value = settings.shiftX; els.shiftY.value = settings.shiftY;
+    const label = active === 0 ? 'Card 1 · top' : 'Card 2 · bottom';
+    $('cardTitle').textContent = label; $('msgTitle').textContent = 'Message — ' + label;
+    const isDefault = +settings.calW === CW && +settings.calH === CH && !+settings.shiftX && !+settings.shiftY;
+    $('calStatus').textContent = isDefault ? 'No calibration (prints at true size).'
+      : `Calibrated: scale ${(calib().sx * 100).toFixed(2)}% × ${(calib().sy * 100).toFixed(2)}%, move ${settings.shiftX} mm right, ${settings.shiftY} mm down.`;
+    markSelected();
+  }
+  // Call after any edit to the active card's design
+  function changed(opts) {
+    if (settings.shared) {
+      const other = cards[1 - active];
+      SHARED_KEYS.forEach(k => { other[k] = cur()[k]; });
+    }
+    if (!opts || !opts.noSync) syncControls();
+    savePrefs();
+    const f = cur();
+    render();
+    if (document.fonts) document.fonts.load(fontString(f, 40), f.text || 'Abc').then(render).catch(() => {});
+  }
+  function selectCard(i) {
+    active = i; syncControls(); render();
   }
 
   function wire() {
     FONTS.forEach(f => {
       const o = document.createElement('option');
-      o.value = f.name; o.textContent = `${f.name} — ${f.kind}`;
-      o.style.fontFamily = f.css;
+      o.value = f.name; o.textContent = `${f.name} — ${f.kind}`; o.style.fontFamily = f.css;
       els.font.appendChild(o);
     });
-    els.message.addEventListener('input', () => { state.text = els.message.value; ensureFontThenRender(); });
-    els.font.addEventListener('change', () => { state.font = els.font.value; savePrefs(); ensureFontThenRender(); });
-    els.bold.addEventListener('change', () => { state.bold = els.bold.checked; savePrefs(); ensureFontThenRender(); });
-    els.italic.addEventListener('change', () => { state.italic = els.italic.checked; savePrefs(); ensureFontThenRender(); });
-    els.size.addEventListener('input', () => { state.size = +els.size.value; els.sizeNum.value = state.size; savePrefs(); render(); });
+    document.querySelectorAll('#cardTabs button').forEach(b => b.addEventListener('click', () => selectCard(+b.dataset.v)));
+    sheet.addEventListener('click', ev => {
+      const r = sheet.getBoundingClientRect();
+      const yIn = (ev.clientY - r.top) / r.height * PAGE_H;
+      selectCard(yIn > SLOT_Y[1] - GAP / 2 ? 1 : 0);
+    });
+    els.shared.addEventListener('change', () => { settings.shared = els.shared.checked; changed(); });
+    els.blankEmpty.addEventListener('change', () => { settings.blankEmpty = els.blankEmpty.checked; savePrefs(); render(); });
+
+    els.message.addEventListener('input', () => { cur().text = els.message.value; changed({ noSync: true }); });
+    els.font.addEventListener('change', () => { cur().font = els.font.value; changed(); });
+    els.bold.addEventListener('change', () => { cur().bold = els.bold.checked; changed(); });
+    els.italic.addEventListener('change', () => { cur().italic = els.italic.checked; changed(); });
+    els.size.addEventListener('input', () => { cur().size = +els.size.value; els.sizeNum.value = cur().size; changed({ noSync: true }); });
     els.sizeNum.addEventListener('input', () => {
       const v = parseFloat(els.sizeNum.value); if (!(v > 0)) return;
-      state.size = v; els.size.value = v; savePrefs(); render();
+      cur().size = v; els.size.value = v; changed({ noSync: true });
     });
     const slider = (el, key, out, fmt) => el.addEventListener('input', () => {
-      state[key] = +el.value; $(out).textContent = fmt(state[key]); render();
+      cur()[key] = +el.value; $(out).textContent = fmt(cur()[key]); changed({ noSync: true });
     });
     slider(els.posY, 'y', 'posYOut', v => Math.round(v) + '%');
     slider(els.posX, 'x', 'posXOut', v => Math.round(v) + '%');
     slider(els.boxW, 'width', 'boxWOut', v => Math.round(v) + '%');
     slider(els.lineH, 'lineHeight', 'lineHOut', v => v.toFixed(2));
     els.guides.addEventListener('change', render);
-
-    document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => {
-      state.align = b.dataset.v; setSeg('alignSeg', state.align); render();
-    }));
-    document.querySelectorAll('#paperSeg button').forEach(b => b.addEventListener('click', () => {
-      state.paper = b.dataset.v; applyPaper(); savePrefs();
-    }));
-    document.querySelectorAll('#fitSeg button').forEach(b => b.addEventListener('click', () => {
-      state.fit = b.dataset.v; setSeg('fitSeg', state.fit); savePrefs(); render();
-    }));
+    document.querySelectorAll('#alignSeg button').forEach(b => b.addEventListener('click', () => { cur().align = b.dataset.v; changed(); }));
+    document.querySelectorAll('#fitSeg button').forEach(b => b.addEventListener('click', () => { cur().fit = b.dataset.v; changed(); }));
     $('resetPos').addEventListener('click', () => {
-      Object.assign(state, { x: DEFAULTS.x, y: DEFAULTS.y, width: DEFAULTS.width, lineHeight: DEFAULTS.lineHeight, align: DEFAULTS.align });
-      syncControls(); render();
+      ['x', 'y', 'width', 'lineHeight', 'align'].forEach(k => { cur()[k] = DEFAULTS[k]; });
+      changed();
     });
 
-    const clear = () => { state.text = ''; els.message.value = ''; render(); els.message.focus(); };
-    $('clearBtn').addEventListener('click', clear);
-    $('clearBtn2').addEventListener('click', clear);
+    $('clearBtn').addEventListener('click', () => { cur().text = ''; changed(); els.message.focus(); });
+    $('clearAll').addEventListener('click', () => {
+      cards.forEach(c => { c.text = ''; });
+      active = 0; changed(); els.message.focus();
+    });
     $('fitBtn').addEventListener('click', fitText);
 
     $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
     $('uploadInput').addEventListener('change', e => { handleUpload(e.target.files[0]); e.target.value = ''; });
 
+    const calInput = (el, key) => el.addEventListener('input', () => {
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v)) { settings[key] = v; savePrefs(); syncCalStatus(); render(); }
+    });
+    calInput(els.calW, 'calW'); calInput(els.calH, 'calH'); calInput(els.shiftX, 'shiftX'); calInput(els.shiftY, 'shiftY');
+    $('calReset').addEventListener('click', () => { Object.assign(settings, CAL_DEFAULT); savePrefs(); syncControls(); });
+    $('testBtn').addEventListener('click', doTestPrint);
+
     $('printBtn').addEventListener('click', doPrint);
     $('pdfBtn').addEventListener('click', doPDF);
-    window.addEventListener('beforeprint', () => { copyToPrintCanvas(); });
+    // Ctrl/Cmd+P: build the sheet from what is already loaded
+    window.addEventListener('beforeprint', () => { if (!$('printArea').dataset.keep) buildPrintArea(false); });
 
     // ---- Drag the text on the card ----
     let drag = null;
-    const toCard = (ev) => {
+    const toCard = ev => {
       const r = canvas.getBoundingClientRect();
       return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height };
     };
-    const inBox = p => textBox && p.x >= textBox.x && p.x <= textBox.x + textBox.w && p.y >= textBox.y && p.y <= textBox.y + textBox.h;
+    const inBox = p => lastBox && p.x >= lastBox.x && p.x <= lastBox.x + lastBox.w && p.y >= lastBox.y && p.y <= lastBox.y + lastBox.h;
     canvas.addEventListener('pointerdown', ev => {
       const p = toCard(ev);
-      if (!inBox(p) || !state.text.trim()) return;
-      drag = { sx: p.x, sy: p.y, ox: state.x, oy: state.y };
-      canvas.setPointerCapture(ev.pointerId);
-      ev.preventDefault();
+      if (!inBox(p) || !hasText(active)) return;
+      drag = { sx: p.x, sy: p.y, ox: cur().x, oy: cur().y };
+      canvas.setPointerCapture(ev.pointerId); ev.preventDefault();
     });
     canvas.addEventListener('pointermove', ev => {
       const p = toCard(ev);
-      if (!drag) { canvas.style.cursor = inBox(p) && state.text.trim() ? 'move' : 'default'; return; }
-      state.x = Math.min(100, Math.max(0, drag.ox + (p.x - drag.sx) / W * 100));
-      state.y = Math.min(100, Math.max(0, drag.oy + (p.y - drag.sy) / H * 100));
-      els.posX.value = state.x; els.posY.value = state.y;
-      $('posXOut').textContent = Math.round(state.x) + '%';
-      $('posYOut').textContent = Math.round(state.y) + '%';
+      if (!drag) { canvas.style.cursor = inBox(p) && hasText(active) ? 'move' : 'default'; return; }
+      const st = cur();
+      st.x = Math.min(100, Math.max(0, drag.ox + (p.x - drag.sx) / W * 100));
+      st.y = Math.min(100, Math.max(0, drag.oy + (p.y - drag.sy) / H * 100));
+      els.posX.value = st.x; els.posY.value = st.y;
+      $('posXOut').textContent = Math.round(st.x) + '%'; $('posYOut').textContent = Math.round(st.y) + '%';
       render();
     });
     const end = () => { drag = null; };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  }
+  function syncCalStatus() {
+    const isDefault = +settings.calW === CW && +settings.calH === CH && !+settings.shiftX && !+settings.shiftY;
+    $('calStatus').textContent = isDefault ? 'No calibration (prints at true size).'
+      : `Calibrated: scale ${(calib().sx * 100).toFixed(2)}% × ${(calib().sy * 100).toFixed(2)}%, move ${settings.shiftX} mm right, ${settings.shiftY} mm down.`;
   }
 
-  // Shrink the font until the message fits on the card (with a small margin)
+  // Shrink the font until the message fits on the card
   function fitText() {
-    if (!state.text.trim()) return;
+    const st = cur(); if (!st.text.trim()) return;
     const c = document.createElement('canvas').getContext('2d');
-    const maxH = H * 0.86;
-    let s = Math.max(state.size, 8);
-    while (s > 6) {
-      const L = measureLayout(c, s);
-      if (L.blockH <= maxH) break;
-      s -= 0.5;
-    }
-    state.size = Math.round(s * 2) / 2;
-    state.y = 50;
-    syncControls(); savePrefs(); render();
+    let s = Math.max(st.size, 8);
+    while (s > 6 && measureLayout(c, st, s).blockH > H * 0.86) s -= 0.5;
+    st.size = Math.round(s * 2) / 2; st.y = 50;
+    changed();
   }
 
-  // ===================== Paper: card size or Letter sheet with cut marks =====================
-  function sheetSize() {
-    return state.paper === 'letter'
-      ? { wIn: LETTER_W_IN, hIn: LETTER_H_IN }
-      : { wIn: CARD_W_IN, hIn: CARD_H_IN };
-  }
-  function applyPaper() {
-    const { wIn, hIn } = sheetSize();
-    $('pageStyle').textContent =
-      `@page { size: ${wIn}in ${hIn}in; margin: 0; }
-       @media print {
-         html, body { width: ${wIn}in; height: ${hIn}in; }
-         #printArea, #printCanvas { width: ${wIn}in; height: ${hIn}in; }
-       }`;
-    const pc = $('printCanvas');
-    pc.width = Math.round(wIn * DPI); pc.height = Math.round(hIn * DPI);
-    setSeg('paperSeg', state.paper);
-    $('sizeLabel').innerHTML = state.paper === 'letter'
-      ? 'Prints on <b>Letter</b> paper with cut marks · Margins <b>None</b> · Scale <b>100%</b> · cut along the marks'
-      : 'Print settings: Margins <b>None</b> · Scale <b>100%</b> (Actual size)';
-  }
-
-  // Draws the finished card onto the print sheet. For Letter: centred card, bleed and cut marks.
-  function drawSheet(sc, card) {
-    const sw = sc.canvas.width, sh = sc.canvas.height;
-    sc.fillStyle = '#ffffff'; sc.fillRect(0, 0, sw, sh);
-    if (state.paper !== 'letter') { sc.drawImage(card, 0, 0, sw, sh); return; }
-    const x0 = (LETTER_W_IN - CARD_W_IN) / 2 * DPI, y0 = (LETTER_H_IN - CARD_H_IN) / 2 * DPI;
-    const x1 = x0 + W, y1 = y0 + H;
-    const b = BLEED_IN * DPI;
-    // Bleed: stretch the card's outer pixels outwards
-    sc.drawImage(card, 0, 0, W, 1, x0, y0 - b, W, b);          // top
-    sc.drawImage(card, 0, H - 1, W, 1, x0, y1, W, b);          // bottom
-    sc.drawImage(card, 0, 0, 1, H, x0 - b, y0, b, H);          // left
-    sc.drawImage(card, W - 1, 0, 1, H, x1, y0, b, H);          // right
-    sc.drawImage(card, 0, 0, 1, 1, x0 - b, y0 - b, b, b);      // corners
-    sc.drawImage(card, W - 1, 0, 1, 1, x1, y0 - b, b, b);
-    sc.drawImage(card, 0, H - 1, 1, 1, x0 - b, y1, b, b);
-    sc.drawImage(card, W - 1, H - 1, 1, 1, x1, y1, b, b);
-    sc.drawImage(card, x0, y0);
-    // Cut marks: lines extending each card edge out towards the paper edges
-    const g = MARK_GAP_IN * DPI, e = MARK_EDGE_IN * DPI;
-    sc.strokeStyle = '#000000'; sc.lineWidth = 2;
-    sc.beginPath();
-    for (const y of [y0, y1]) {            // horizontal cut lines (left & right sides)
-      sc.moveTo(e, y); sc.lineTo(x0 - g, y);
-      sc.moveTo(x1 + g, y); sc.lineTo(sw - e, y);
-    }
-    for (const x of [x0, x1]) {            // vertical cut lines (top & bottom)
-      sc.moveTo(x, e); sc.lineTo(x, y0 - g);
-      sc.moveTo(x, y1 + g); sc.lineTo(x, sh - e);
-    }
-    sc.stroke();
-    sc.fillStyle = '#9a9a9a';
-    sc.font = '28px Arial, sans-serif'; sc.textAlign = 'center'; sc.textBaseline = 'alphabetic';
-    sc.fillText('Cut on the lines · card 6.67 × 4.55 in', sw / 2, sh - e - 10);
-  }
-
-  // ===================== Print =====================
-  async function copyToPrintCanvasAsync() {
-    const { canvas: clean } = await renderClean();
-    drawSheet($('printCanvas').getContext('2d'), clean);
-  }
-  function copyToPrintCanvas() {
-    // Synchronous best-effort copy (used by Ctrl/Cmd+P). Uses the current preview without guides.
-    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
-    const tc = tmp.getContext('2d');
-    const cached = state.bg.startsWith('builtin:') ? null : imageCache.get(state.bg);
-    drawBackground(tc, cached);
-    drawText(tc, false);
-    drawSheet($('printCanvas').getContext('2d'), tmp);
-  }
-  async function doPrint() {
-    await document.fonts.ready;
-    await copyToPrintCanvasAsync();
-    window.print();
-  }
-
-  // ===================== PDF (exact card size, or Letter with cut marks) =====================
-  async function doPDF() {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      alert('The PDF tool could not load. Check your internet connection and try again.');
-      return;
-    }
-    await document.fonts.ready;
-    const { canvas: clean } = await renderClean();
-    const { wIn, hIn } = sheetSize();
-    const sheet = document.createElement('canvas');
-    sheet.width = Math.round(wIn * DPI); sheet.height = Math.round(hIn * DPI);
-    drawSheet(sheet.getContext('2d'), clean);
-    let dataUrl;
-    try {
-      dataUrl = sheet.toDataURL('image/jpeg', 0.95);
-    } catch (e) {
-      alert('This background can’t be saved to PDF because of browser security rules (it is loaded from another website or from a file on your computer). Use Print → Save as PDF instead, or upload the image with “Upload background”.');
-      return;
-    }
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: wIn > hIn ? 'landscape' : 'portrait', unit: 'in', format: [wIn, hIn], compress: true });
-    doc.addImage(dataUrl, 'JPEG', 0, 0, wIn, hIn, undefined, 'FAST');
-    doc.setProperties({ title: 'Gift card' });
-    const d = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const suffix = state.paper === 'letter' ? '-letter' : '';
-    doc.save(`card-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${suffix}.pdf`);
-  }
-
-  // Expose a tiny hook for automated tests
-  window.CardMaker = { state, render, renderClean, W, H, CARD_W_IN, CARD_H_IN, copyToPrintCanvasAsync, selectBg, applyPaper };
+  // Hook for automated tests
+  window.CardMaker = { cards, settings, selectCard, selectBg, buildPrintArea, render, W, H, X0, SLOT_Y, CW, CH };
 
   // ===================== Start =====================
   loadPrefs();
@@ -975,11 +1060,12 @@
   buildSwatches();
   wire();
   syncControls();
-  applyPaper();
   render();
   Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
-    const exists = BUILTINS.some(b => b.id === state.bg) || repoBackgrounds.some(b => b.id === state.bg) || uploadBackgrounds.some(b => b.id === state.bg);
-    if (!exists) state.bg = DEFAULTS.bg;
+    cards.forEach(c => {
+      const ok = BUILTINS.some(b => b.id === c.bg) || repoBackgrounds.some(b => b.id === c.bg) || uploadBackgrounds.some(b => b.id === c.bg);
+      if (!ok) c.bg = DEFAULTS.bg;
+    });
     markSelected(); render();
   });
   if (document.fonts) document.fonts.ready.then(render);
@@ -994,7 +1080,7 @@
       const o = document.createElement('option');
       o.value = f.name; o.textContent = `${f.name} — ${f.kind}`; o.style.fontFamily = f.css;
       els.font.appendChild(o);
-      if (state.font === f.name) { els.font.value = f.name; }
+      els.font.value = cur().font;
       render();
     }).catch(() => {});
   }
