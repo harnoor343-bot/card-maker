@@ -116,18 +116,20 @@
   .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
   .emoji-block { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; margin-bottom: 8px; background: #fbfaf9; }
   .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; }
-  .emoji-grid .grp { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 2px 2px; }
-  .emoji-grid button {
+  .emoji-grid .grp { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 8px 2px 2px; }
+  .emoji-grid button, .emoji-cats button {
     height: 36px; border: 0; border-radius: 6px; background: none; cursor: pointer; padding: 0;
     font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   }
-  .emoji-grid button:hover, .emoji-grid button:focus-visible { background: var(--accent-soft); outline: none; }
-  .emoji-grid .extra { display: none; }
-  .emoji-block.open .emoji-grid .extra { display: block; }
+  .emoji-grid button:hover, .emoji-grid button:focus-visible, .emoji-cats button:hover { background: var(--accent-soft); outline: none; }
   .emoji-search { width: 100%; padding: 7px 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; background: #fff; }
-  .emoji-block.searching .emoji-grid .grp, .emoji-block.searching .emoji-more { display: none; }
-  .emoji-block.searching .emoji-grid button { display: none; }
-  .emoji-block.searching .emoji-grid button.match { display: block; }
+  .emoji-all { display: none; }
+  .emoji-block.open .emoji-all, .emoji-block.searching .emoji-all { display: block; }
+  .emoji-cats { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .emoji-cats button { width: 36px; font-size: 19px; }
+  .emoji-scroll { max-height: 300px; overflow-y: auto; margin-top: 4px; }
+  .emoji-block.searching #emojiFav, .emoji-block.searching .emoji-cats, .emoji-block.searching .emoji-more,
+  .emoji-block.searching .emoji-scroll .grp, .emoji-block.searching .emoji-scroll button:not(.match) { display: none; }
   .emoji-more { margin-top: 4px; width: 100%; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px; }
   .info { font-size: 13px; color: #44403c; background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
   .info.show { display: block; }
@@ -210,11 +212,15 @@
     <details class="section" open>
       <summary id="msgTitle">Message</summary>
       <div class="section-body">
-        <div class="emoji-block" aria-label="Emojis">
-          <input type="search" id="emojiSearch" class="emoji-search" placeholder="Search emojis (e.g. heart, cake, flower)" aria-label="Search emojis">
-          <div class="emoji-grid" id="emojiGrid"></div>
+        <div class="emoji-block" id="emojiBlock" aria-label="Emojis">
+          <input type="search" id="emojiSearch" class="emoji-search" placeholder="Search all emojis (e.g. heart, cake, flower, dog)" aria-label="Search emojis">
+          <div class="emoji-grid" id="emojiFav"></div>
+          <div class="emoji-all">
+            <div class="emoji-cats" id="emojiCats"></div>
+            <div class="emoji-scroll emoji-grid" id="emojiScroll"></div>
+          </div>
           <p class="note" id="emojiNone" hidden>No emojis found.</p>
-          <button type="button" class="emoji-more" id="emojiMore" aria-expanded="false">More emojis ▾</button>
+          <button type="button" class="emoji-more" id="emojiMore" aria-expanded="false">All emojis ▾</button>
         </div>
         <textarea id="message" placeholder="Type or paste the gift message here…"></textarea>
         <div class="row" style="margin-top:8px">
@@ -339,6 +345,7 @@
 <!-- Only this is printed (built just before printing) -->
 <div id="printArea"></div>
 
+<script src="emoji-data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
   // Offline / CDN-blocked fallback: use the copy in /lib
@@ -1176,44 +1183,79 @@
     active = i; syncControls(); render();
   }
 
-  function buildEmojis() {
-    const grid = $('emojiGrid'); grid.innerHTML = '';
-    const seen = new Set();
-    EMOJIS.forEach(([name, list], gi) => {
-      const extra = gi > 0;
-      if (extra) { const h = document.createElement('div'); h.className = 'grp extra'; h.textContent = name; grid.appendChild(h); }
-      list.forEach(([em, words]) => {
-        if (seen.has(em)) return; seen.add(em);
-        const b = document.createElement('button');
-        b.type = 'button'; b.textContent = em; b.title = words; b.dataset.k = words.toLowerCase();
-        if (extra) b.classList.add('extra');
-        // Keep the cursor in the message box while clicking
-        b.addEventListener('mousedown', e => e.preventDefault());
-        b.addEventListener('click', () => insertAtCursor(em));
-        grid.appendChild(b);
-      });
+  // Emoji block: favourites always shown; "All emojis" opens every emoji by category (from emoji-data.js);
+  // the search box looks through all of them by name and keyword.
+  const EMOJI_CATS = {
+    'Smileys & Emotion': '😀', 'People & Body': '👋', 'Animals & Nature': '🌸', 'Food & Drink': '🍰',
+    'Activities': '🎉', 'Travel & Places': '✈️', 'Objects': '💡', 'Symbols': '❤️', 'Flags': '🏁'
+  };
+  function emojiGroups() {
+    if (Array.isArray(window.EMOJI_DATA) && window.EMOJI_DATA.length) {
+      return window.EMOJI_DATA.map(([name, str]) => [name, str.split('\n').map(l => l.split('\t'))]);
+    }
+    return EMOJIS.slice(1);   // fallback: the built-in short list
+  }
+  function emojiButton(em, words) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = em; b.title = words; b.dataset.k = ' ' + words.toLowerCase();
+    return b;
+  }
+  let emojiBuilt = false;
+  function buildAllEmojis() {
+    if (emojiBuilt) return; emojiBuilt = true;
+    const scroll = $('emojiScroll'), cats = $('emojiCats');
+    const frag = document.createDocumentFragment();
+    emojiGroups().forEach(([name, list], gi) => {
+      const h = document.createElement('div'); h.className = 'grp'; h.textContent = name; h.id = 'emojiGrp' + gi;
+      frag.appendChild(h);
+      list.forEach(([em, words]) => frag.appendChild(emojiButton(em, words || '')));
+      const c = document.createElement('button'); c.type = 'button';
+      c.textContent = EMOJI_CATS[name] || name.slice(0, 1); c.title = name;
+      c.addEventListener('mousedown', e => e.preventDefault());
+      c.addEventListener('click', () => { scroll.scrollTop = h.offsetTop - scroll.offsetTop - 4; });
+      cats.appendChild(c);
     });
-    const block = grid.parentElement, more = $('emojiMore'), search = $('emojiSearch'), none = $('emojiNone');
+    scroll.appendChild(frag);
+  }
+  function buildEmojis() {
+    const fav = $('emojiFav'), scroll = $('emojiScroll');
+    EMOJIS[0][1].forEach(([em, words]) => fav.appendChild(emojiButton(em, words)));
+    // One listener for all emoji buttons; mousedown keeps the cursor in the message box
+    [fav, scroll].forEach(el => {
+      el.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+      el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) insertAtCursor(b.textContent); });
+    });
+    const block = $('emojiBlock'), more = $('emojiMore'), search = $('emojiSearch'), none = $('emojiNone');
+    const total = emojiGroups().reduce((n, g) => n + g[1].length, 0);
+    more.textContent = `All emojis (${total.toLocaleString()}) ▾`;
     more.addEventListener('click', () => {
+      buildAllEmojis();
       const open = block.classList.toggle('open');
-      more.textContent = open ? 'Fewer emojis ▴' : 'More emojis ▾';
+      more.textContent = open ? 'Fewer emojis ▴' : `All emojis (${total.toLocaleString()}) ▾`;
       more.setAttribute('aria-expanded', open);
     });
     search.addEventListener('input', () => {
       const q = search.value.trim().toLowerCase();
+      if (q) buildAllEmojis();
       block.classList.toggle('searching', !!q);
       let n = 0;
-      grid.querySelectorAll('button').forEach(b => {
-        const hit = !!q && q.split(/\s+/).every(w => b.dataset.k.includes(w) || b.textContent === w);
+      const terms = q.split(/\s+/);
+      scroll.querySelectorAll('button').forEach(b => {
+        const k = b.dataset.k;
+        const hit = !!q && terms.every(w => k.includes(' ' + w) || b.textContent === w);
         b.classList.toggle('match', hit); if (hit) n++;
+        // Best matches first: whole-word matches in the emoji's own name, then shorter descriptions
+        const name = ' ' + b.title.toLowerCase().split(' ').slice(0, 4).join(' ') + ' ';
+        b.style.order = hit ? (terms.every(w => name.includes(' ' + w + ' ')) ? 0 : terms.every(w => (k + ' ').includes(' ' + w + ' ')) ? 1000 : 2000) + k.length : '';
       });
+      if (q) scroll.scrollTop = 0;
       none.hidden = !q || n > 0;
     });
     search.addEventListener('keydown', e => {
       if (e.key === 'Enter') {          // Enter inserts the first match
         e.preventDefault();
-        const first = grid.querySelector('button.match');
-        if (first) { insertAtCursor(first.textContent); }
+        const first = [...scroll.querySelectorAll('button.match')].sort((a, b) => a.style.order - b.style.order)[0];
+        if (first) insertAtCursor(first.textContent);
       } else if (e.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); }
     });
   }

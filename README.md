@@ -33,6 +33,8 @@ own message and cut lines for a paper cutter.
    move it. **Fit text** shrinks a long message so it fits.
 4. Press **Print (Letter)** or **Download PDF**. The small sheet preview shows exactly what
    will print — click a card on it to edit that card.
+   Use the **emoji block** above the message to add emojis: favourites are always shown,
+   **All emojis** opens every emoji by category, and the search box finds any emoji by name.
 5. Press **Clear all messages** to start the next sheet.
 
 Your card size, last font, size, colour, background and calibration are remembered in this
@@ -125,6 +127,7 @@ to the copy in `lib/` if the CDN is unreachable.
 ## Files
 
 - `index.html` — the whole app
+- `emoji-data.js` — the emoji list (1,849 emojis with search keywords) used by the emoji block
 - `backgrounds/backgrounds.json` — the gallery list
 - `backgrounds/` — gallery images
 - `lib/jspdf.umd.min.js` — offline copy of jsPDF (the app loads jsPDF from cdnjs first)
