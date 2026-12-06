@@ -114,6 +114,21 @@
     border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; padding: 0;
   }
   .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .emoji-block { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; margin-bottom: 8px; background: #fbfaf9; }
+  .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; }
+  .emoji-grid .grp { grid-column: 1 / -1; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 6px 2px 2px; }
+  .emoji-grid button {
+    height: 36px; border: 0; border-radius: 6px; background: none; cursor: pointer; padding: 0;
+    font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  }
+  .emoji-grid button:hover, .emoji-grid button:focus-visible { background: var(--accent-soft); outline: none; }
+  .emoji-grid .extra { display: none; }
+  .emoji-block.open .emoji-grid .extra { display: block; }
+  .emoji-search { width: 100%; padding: 7px 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 4px; background: #fff; }
+  .emoji-block.searching .emoji-grid .grp, .emoji-block.searching .emoji-more { display: none; }
+  .emoji-block.searching .emoji-grid button { display: none; }
+  .emoji-block.searching .emoji-grid button.match { display: block; }
+  .emoji-more { margin-top: 4px; width: 100%; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px; }
   .info { font-size: 13px; color: #44403c; background: #f5f5f4; border: 1px solid #e7e5e4; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
   .info.show { display: block; }
   .warn { font-size: 13px; color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 6px 10px; margin-top: 8px; display: none; }
@@ -195,6 +210,12 @@
     <details class="section" open>
       <summary id="msgTitle">Message</summary>
       <div class="section-body">
+        <div class="emoji-block" aria-label="Emojis">
+          <input type="search" id="emojiSearch" class="emoji-search" placeholder="Search emojis (e.g. heart, cake, flower)" aria-label="Search emojis">
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <p class="note" id="emojiNone" hidden>No emojis found.</p>
+          <button type="button" class="emoji-more" id="emojiMore" aria-expanded="false">More emojis ▾</button>
+        </div>
         <textarea id="message" placeholder="Type or paste the gift message here…"></textarea>
         <div class="row" style="margin-top:8px">
           <button class="btn small" id="clearBtn" type="button">Clear this message</button>
@@ -363,6 +384,40 @@
     { name: 'Lora',               css: 'Lora, Georgia, serif',               kind: 'Serif' },
     { name: 'Montserrat',         css: 'Montserrat, Arial, sans-serif',      kind: 'Sans' },
     { name: 'Georgia',            css: 'Georgia, serif',                     kind: 'System' }
+  ];
+  // (Emoji in the message are drawn by the browser's built-in colour emoji font.)
+  // Emoji block above the message: the first group is always shown, the rest under "More emojis"
+  const EMOJIS = [
+    ['Favourites', [
+      ['❤️', 'red heart love'], ['💕', 'two hearts love'], ['💖', 'sparkling heart love'], ['💝', 'heart gift ribbon love'],
+      ['🌹', 'rose flower red love'], ['💐', 'bouquet flowers'], ['🌸', 'cherry blossom flower pink'], ['🌷', 'tulip flower'],
+      ['🎂', 'birthday cake'], ['🎉', 'party popper celebrate congratulations'], ['🎁', 'gift present wrapped'], ['🎈', 'balloon party birthday'],
+      ['🥂', 'cheers glasses toast champagne'], ['✨', 'sparkles stars magic'], ['🥰', 'smiling hearts face love'], ['😘', 'kiss blowing face'],
+      ['🤗', 'hug hugging face'], ['🙏', 'thank you pray please thanks']]],
+    ['Love', [
+      ['😍', 'heart eyes love face'], ['💗', 'growing heart'], ['💓', 'beating heart'], ['💞', 'revolving hearts'], ['💘', 'heart arrow cupid valentine'],
+      ['💌', 'love letter'], ['💋', 'kiss lips'], ['💍', 'ring engagement wedding propose'], ['🤍', 'white heart'], ['🩷', 'pink heart'],
+      ['💜', 'purple heart'], ['💛', 'yellow heart'], ['💚', 'green heart'], ['💙', 'blue heart'], ['🧡', 'orange heart'],
+      ['❣️', 'heart exclamation'], ['💑', 'couple love heart'], ['💒', 'wedding chapel'], ['👰', 'bride wedding'], ['🤵', 'groom wedding']]],
+    ['Flowers & nature', [
+      ['🌺', 'hibiscus flower'], ['🌻', 'sunflower flower'], ['🌼', 'blossom daisy flower'], ['🪷', 'lotus flower'], ['🥀', 'wilted rose flower sympathy'],
+      ['🪻', 'hyacinth lavender flower'], ['🌿', 'herb leaf plant green'], ['🍀', 'four leaf clover luck'], ['🌱', 'seedling plant grow'], ['🦋', 'butterfly'],
+      ['🕊️', 'dove peace sympathy'], ['🌈', 'rainbow'], ['☀️', 'sun sunny'], ['🌙', 'moon night'], ['⭐', 'star'], ['🌟', 'glowing star'],
+      ['💫', 'dizzy star'], ['❄️', 'snowflake winter'], ['🍂', 'autumn leaves fall'], ['🌊', 'wave sea ocean']]],
+    ['Celebrations', [
+      ['🎊', 'confetti ball party'], ['🍾', 'champagne bottle celebrate'], ['🥳', 'party face celebrate birthday'], ['🎀', 'ribbon bow'],
+      ['🪅', 'pinata party'], ['🎓', 'graduation cap congratulations'], ['👶', 'baby new born'], ['🍼', 'baby bottle'], ['🎄', 'christmas tree'],
+      ['🎅', 'santa christmas'], ['🪔', 'diya lamp diwali'], ['🕯️', 'candle sympathy memorial'], ['🐣', 'chick easter hatching'], ['🏡', 'house home new'],
+      ['👑', 'crown queen king'], ['🏆', 'trophy winner'], ['🎆', 'fireworks new year'], ['🧧', 'red envelope lunar new year'], ['🕎', 'menorah hanukkah'], ['☪️', 'eid crescent star']]],
+    ['Faces & hands', [
+      ['😊', 'smile happy face'], ['😁', 'grin happy'], ['😂', 'laugh tears joy funny'], ['🥹', 'holding back tears grateful'], ['😇', 'angel halo'],
+      ['🤩', 'star struck excited'], ['😎', 'cool sunglasses'], ['😢', 'sad cry tear'], ['😉', 'wink'], ['🤭', 'giggle oops'], ['🤞', 'fingers crossed luck'],
+      ['✌️', 'peace victory'], ['👏', 'clap applause congratulations'], ['👋', 'wave hello hi bye'], ['💪', 'strong muscle get well'],
+      ['🫶', 'heart hands love'], ['🤝', 'handshake'], ['👍', 'thumbs up ok good'], ['🙌', 'raised hands celebrate'], ['😴', 'sleep tired']]],
+    ['Food & more', [
+      ['🍰', 'cake slice'], ['🧁', 'cupcake'], ['🍫', 'chocolate'], ['🍓', 'strawberry'], ['☕', 'coffee tea'], ['🍷', 'wine'], ['🍕', 'pizza'],
+      ['📸', 'camera photo'], ['✈️', 'plane travel trip'], ['🐶', 'dog puppy'], ['🐱', 'cat kitten'], ['🎵', 'music note song'], ['✅', 'check tick done'],
+      ['➕', 'plus'], ['💯', 'hundred perfect'], ['🌍', 'world earth globe'], ['📚', 'books study'], ['⚽', 'football soccer sport'], ['🩺', 'doctor nurse get well'], ['🍀', 'luck clover']]]
   ];
   const COLORS = ['#2b2522', '#000000', '#5a3e36', '#8a1c3b', '#b0475f', '#1d2b4f', '#2f5d3a', '#b8913a', '#e2c27a', '#ffffff'];
 
@@ -1121,6 +1176,55 @@
     active = i; syncControls(); render();
   }
 
+  function buildEmojis() {
+    const grid = $('emojiGrid'); grid.innerHTML = '';
+    const seen = new Set();
+    EMOJIS.forEach(([name, list], gi) => {
+      const extra = gi > 0;
+      if (extra) { const h = document.createElement('div'); h.className = 'grp extra'; h.textContent = name; grid.appendChild(h); }
+      list.forEach(([em, words]) => {
+        if (seen.has(em)) return; seen.add(em);
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = em; b.title = words; b.dataset.k = words.toLowerCase();
+        if (extra) b.classList.add('extra');
+        // Keep the cursor in the message box while clicking
+        b.addEventListener('mousedown', e => e.preventDefault());
+        b.addEventListener('click', () => insertAtCursor(em));
+        grid.appendChild(b);
+      });
+    });
+    const block = grid.parentElement, more = $('emojiMore'), search = $('emojiSearch'), none = $('emojiNone');
+    more.addEventListener('click', () => {
+      const open = block.classList.toggle('open');
+      more.textContent = open ? 'Fewer emojis ▴' : 'More emojis ▾';
+      more.setAttribute('aria-expanded', open);
+    });
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      block.classList.toggle('searching', !!q);
+      let n = 0;
+      grid.querySelectorAll('button').forEach(b => {
+        const hit = !!q && q.split(/\s+/).every(w => b.dataset.k.includes(w) || b.textContent === w);
+        b.classList.toggle('match', hit); if (hit) n++;
+      });
+      none.hidden = !q || n > 0;
+    });
+    search.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {          // Enter inserts the first match
+        e.preventDefault();
+        const first = grid.querySelector('button.match');
+        if (first) { insertAtCursor(first.textContent); }
+      } else if (e.key === 'Escape') { search.value = ''; search.dispatchEvent(new Event('input')); }
+    });
+  }
+  function insertAtCursor(text) {
+    const ta = els.message;
+    const start = ta.selectionStart ?? ta.value.length, end = ta.selectionEnd ?? ta.value.length;
+    ta.setRangeText(text, start, end, 'end');
+    ta.focus();
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function wire() {
     FONTS.forEach(f => {
       const o = document.createElement('option');
@@ -1148,6 +1252,7 @@
     customInput(els.customW, 'customW'); customInput(els.customH, 'customH');
 
     els.message.addEventListener('input', () => { cur().text = els.message.value; changed({ noSync: true }); });
+    buildEmojis();
     els.font.addEventListener('change', () => { cur().font = els.font.value; changed(); });
     els.bold.addEventListener('change', () => { cur().bold = els.bold.checked; changed(); });
     els.italic.addEventListener('change', () => { cur().italic = els.italic.checked; changed(); });
