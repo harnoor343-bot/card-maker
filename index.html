@@ -114,7 +114,16 @@
     border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; padding: 0;
   }
   .gal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .gal-head .gal-title { margin-bottom: 6px; }
+  .gal-head .gal-title { margin-bottom: 0; }
+  .gal-head { margin: 4px 0 8px; }
+  #galEditBtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .thumb .actions { display: flex; flex-direction: column; gap: 4px; margin-top: 3px; }
+  .thumb .actions select.cat { width: 100%; margin-top: 0; }
+  .thumb .remove {
+    border: 1px solid #d9a3ae; background: #fff4f6; color: #a02c46; border-radius: 6px;
+    font-size: 12px; font-weight: 600; padding: 4px 6px; cursor: pointer; white-space: nowrap; width: 100%;
+  }
+  .thumb .remove:hover { background: #a02c46; color: #fff; border-color: #a02c46; }
   .linkbtn { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
   .linkbtn:hover { text-decoration: underline; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
@@ -261,11 +270,11 @@
         <div class="gallery" id="galBuiltin"></div>
         <div class="gal-head">
           <div class="gal-title">Gallery</div>
-          <button class="linkbtn" id="galEditBtn" type="button">Edit gallery</button>
+          <button class="btn small" id="galEditBtn" type="button">✎ Remove / sort designs</button>
         </div>
         <div class="chips" id="galCats" role="group" aria-label="Gallery categories"></div>
         <div class="edit-bar" id="galEditBar" hidden>
-          <div id="galEditInfo">Click × to remove a design, or pick a new category under it.</div>
+          <div id="galEditInfo">Press Remove under a design to take it out, or pick a new category for it.</div>
           <div class="row">
             <button class="btn small primary" id="galSaveBtn" type="button">Save to GitHub</button>
             <button class="btn small" id="galUndoBtn" type="button">Undo changes</button>
@@ -1168,13 +1177,14 @@
       if (c === (item.category || 'Other')) delete gal.cats[item.key]; else gal.cats[item.key] = c;
       saveGal(); buildRepoGallery();
     });
-    d.appendChild(sel);
+    const row = document.createElement('div'); row.className = 'actions';
+    row.appendChild(sel); d.appendChild(row);
     const x = document.createElement('button'); x.type = 'button';
     if (removed) {
-      x.className = 'restore'; x.textContent = 'Restore'; x.title = `Put "${item.name}" back`;
+      x.className = 'remove'; x.textContent = 'Restore'; x.title = `Put "${item.name}" back`;
       x.addEventListener('click', () => { gal.removed = gal.removed.filter(k => k !== item.key); saveGal(); buildRepoGallery(); });
     } else {
-      x.className = 'del'; x.textContent = '×'; x.title = `Remove "${item.name}" from the gallery`;
+      x.className = 'remove'; x.textContent = 'Remove'; x.title = `Remove "${item.name}" from the gallery`;
       x.setAttribute('aria-label', `Remove ${item.name}`);
       x.addEventListener('click', () => {
         gal.removed.push(item.key); saveGal();
@@ -1184,12 +1194,13 @@
         if (reset) { markSelected(); savePrefs(); render(); }
       });
     }
-    d.appendChild(x);
+    row.appendChild(x);
     return d;
   }
   function updateEditBar() {
     const bar = $('galEditBar'); bar.hidden = !gal.editing;
-    $('galEditBtn').textContent = gal.editing ? 'Done editing' : 'Edit gallery';
+    $('galEditBtn').textContent = gal.editing ? '✓ Done' : '✎ Remove / sort designs';
+    $('galEditBtn').classList.toggle('on', gal.editing);
     if (!gal.editing) return;
     const p = pendingChanges(), nRemoved = repoBackgrounds.filter(isRemoved).length;
     const parts = [];
@@ -1197,7 +1208,7 @@
     if (p.recat) parts.push(`${p.recat} moved to a new category`);
     $('galEditInfo').textContent = parts.length
       ? `Not saved yet: ${parts.join(', ')}.`
-      : 'Click × to remove a design, or pick a new category under it.';
+      : 'Press Remove under a design to take it out, or pick a new category for it.';
     $('galSaveBtn').disabled = !parts.length; $('galUndoBtn').disabled = !parts.length;
     $('galShowRemovedBtn').hidden = !nRemoved;
     $('galShowRemovedBtn').textContent = gal.showRemoved ? 'Hide removed' : `Show removed (${nRemoved})`;

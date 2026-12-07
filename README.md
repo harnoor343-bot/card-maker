@@ -120,10 +120,10 @@ The category buttons above the **Gallery** (All, Birthday, Love, Mother's Day…
 that category's designs. Each button shows how many designs it has, and the app remembers
 your last choice.
 
-To tidy the gallery, press **Edit gallery**:
+To tidy the gallery, press **✎ Remove / sort designs** (next to the Gallery heading):
 
-- **×** on a design removes it from the gallery.
-- The menu under each design changes its category (or **New category…** to make one).
+- **Remove** under a design takes it out of the gallery.
+- The menu next to it changes its category (or **New category…** to make one).
 - **Show removed** lists what you removed, each with a **Restore** button.
 - **Undo changes** puts everything back the way it was.
 
