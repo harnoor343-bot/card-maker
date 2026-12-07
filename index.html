@@ -113,6 +113,29 @@
     position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; padding: 0;
   }
+  .gal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gal-head .gal-title { margin-bottom: 6px; }
+  .linkbtn { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
+  .linkbtn:hover { text-decoration: underline; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+  .chip {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 5px 11px; font-size: 13px; cursor: pointer; line-height: 1.2;
+  }
+  .chip:hover { border-color: #cbbfb8; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .chip .count { opacity: .7; font-size: 11px; margin-left: 3px; }
+  .thumb.editing { cursor: default; }
+  .thumb.editing .img { cursor: pointer; }
+  .thumb.removed .img { opacity: .3; }
+  .thumb.removed span.name { text-decoration: line-through; }
+  .thumb select.cat { width: 100%; margin-top: 3px; font-size: 11px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .thumb .restore {
+    position: absolute; top: 4px; right: 4px; border: 0; border-radius: 6px; padding: 2px 7px;
+    background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .edit-bar { border: 1px solid var(--line); border-radius: 8px; background: #fbfaf9; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
+  .edit-bar .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
   .emoji-block { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; margin-bottom: 8px; background: #fbfaf9; }
   .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; }
@@ -236,7 +259,21 @@
       <div class="section-body">
         <div class="gal-title">Built-in</div>
         <div class="gallery" id="galBuiltin"></div>
-        <div class="gal-title">Gallery</div>
+        <div class="gal-head">
+          <div class="gal-title">Gallery</div>
+          <button class="linkbtn" id="galEditBtn" type="button">Edit gallery</button>
+        </div>
+        <div class="chips" id="galCats" role="group" aria-label="Gallery categories"></div>
+        <div class="edit-bar" id="galEditBar" hidden>
+          <div id="galEditInfo">Click × to remove a design, or pick a new category under it.</div>
+          <div class="row">
+            <button class="btn small primary" id="galSaveBtn" type="button">Save to GitHub</button>
+            <button class="btn small" id="galUndoBtn" type="button">Undo changes</button>
+            <button class="btn small" id="galShowRemovedBtn" type="button">Show removed</button>
+            <button class="btn small" id="galDoneBtn" type="button">Done</button>
+          </div>
+          <p class="note" id="galSaveNote">Changes apply in this browser straight away. “Save to GitHub” makes them permanent for everyone.</p>
+        </div>
         <div class="gallery" id="galRepo"></div>
         <p class="note" id="repoNote"></p>
         <div class="gal-title">My uploads</div>
@@ -1059,12 +1096,192 @@
       g.appendChild(thumbButton(item, small, false));
     });
   }
+  // ----- Gallery categories, editing and saving -----
+  const GH = { owner: 'harnoor343-bot', repo: 'card-maker', branch: 'main', json: 'backgrounds/backgrounds.json' };
+  const GAL_KEY = 'cardmaker.gallery.v1', TOKEN_KEY = 'cardmaker.ghtoken';
+  const CATEGORY_ORDER = ['Birthday', 'Anniversary', 'Love', "Valentine's", 'Sorry', "Mother's Day", 'Welcome',
+    'Holidays', 'Thank You', 'Gulab Co', 'Blank', 'Other'];
+  // removed: keys hidden in this browser; cats: key -> category chosen in this browser
+  const gal = { removed: [], cats: {}, filter: 'All', editing: false, showRemoved: false };
+  try { Object.assign(gal, JSON.parse(localStorage.getItem(GAL_KEY) || '{}'), { editing: false, showRemoved: false }); } catch (e) {}
+  function saveGal() {
+    try { localStorage.setItem(GAL_KEY, JSON.stringify({ removed: gal.removed, cats: gal.cats, filter: gal.filter })); } catch (e) {}
+  }
+  const isRemoved = item => gal.removed.includes(item.key);
+  const catOf = item => gal.cats[item.key] || item.category || 'Other';
+  function allCategories() {
+    const extra = [];
+    repoBackgrounds.forEach(it => { const c = catOf(it); if (!CATEGORY_ORDER.includes(c) && !extra.includes(c)) extra.push(c); });
+    return CATEGORY_ORDER.concat(extra.sort());
+  }
+  function pendingChanges() {
+    const removed = repoBackgrounds.filter(isRemoved).length;
+    const recat = repoBackgrounds.filter(it => !isRemoved(it) && gal.cats[it.key] && gal.cats[it.key] !== (it.category || 'Other')).length;
+    return { removed, recat };
+  }
+  // Drop local changes that the published backgrounds.json already contains
+  function pruneGal() {
+    const keys = new Set(repoBackgrounds.map(it => it.key));
+    gal.removed = gal.removed.filter(k => keys.has(k));
+    Object.keys(gal.cats).forEach(k => {
+      const it = repoBackgrounds.find(x => x.key === k);
+      if (!it || (it.category || 'Other') === gal.cats[k]) delete gal.cats[k];
+    });
+    saveGal();
+  }
+  function buildCategoryChips() {
+    const box = $('galCats'); box.innerHTML = '';
+    const pool = repoBackgrounds.filter(it => gal.showRemoved || !isRemoved(it));
+    const counts = {};
+    pool.forEach(it => { const c = catOf(it); counts[c] = (counts[c] || 0) + 1; });
+    const cats = allCategories().filter(c => counts[c]);
+    if (gal.filter !== 'All' && !counts[gal.filter]) gal.filter = 'All';
+    if (!pool.length) return;
+    [['All', pool.length]].concat(cats.map(c => [c, counts[c]])).forEach(([c, n]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip' + (gal.filter === c ? ' on' : '');
+      b.setAttribute('aria-pressed', gal.filter === c ? 'true' : 'false');
+      b.innerHTML = '<span></span><span class="count"></span>';
+      b.firstChild.textContent = c; b.lastChild.textContent = n;
+      b.addEventListener('click', () => { gal.filter = c; saveGal(); buildRepoGallery(); });
+      box.appendChild(b);
+    });
+  }
+  function editThumb(item) {
+    const removed = isRemoved(item);
+    const d = document.createElement('div');
+    d.className = 'thumb editing' + (removed ? ' removed' : ''); d.dataset.id = item.id; d.title = item.name;
+    const im = document.createElement('img'); im.className = 'img'; im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
+    im.addEventListener('click', () => { if (!removed) selectBg(item.id); });
+    d.appendChild(im);
+    const s = document.createElement('span'); s.className = 'name'; s.textContent = item.name; d.appendChild(s);
+    const sel = document.createElement('select'); sel.className = 'cat'; sel.setAttribute('aria-label', `Category for ${item.name}`);
+    allCategories().forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; sel.appendChild(o); });
+    const add = document.createElement('option'); add.value = '__new'; add.textContent = 'New category…'; sel.appendChild(add);
+    sel.value = catOf(item); sel.disabled = removed;
+    sel.addEventListener('change', () => {
+      let c = sel.value;
+      if (c === '__new') {
+        c = (prompt('Name for the new category:') || '').trim();
+        if (!c) { sel.value = catOf(item); return; }
+      }
+      if (c === (item.category || 'Other')) delete gal.cats[item.key]; else gal.cats[item.key] = c;
+      saveGal(); buildRepoGallery();
+    });
+    d.appendChild(sel);
+    const x = document.createElement('button'); x.type = 'button';
+    if (removed) {
+      x.className = 'restore'; x.textContent = 'Restore'; x.title = `Put "${item.name}" back`;
+      x.addEventListener('click', () => { gal.removed = gal.removed.filter(k => k !== item.key); saveGal(); buildRepoGallery(); });
+    } else {
+      x.className = 'del'; x.textContent = '×'; x.title = `Remove "${item.name}" from the gallery`;
+      x.setAttribute('aria-label', `Remove ${item.name}`);
+      x.addEventListener('click', () => {
+        gal.removed.push(item.key); saveGal();
+        let reset = false;
+        cards.forEach(c => { if (c.bg === item.id) { c.bg = DEFAULTS.bg; reset = true; } });
+        buildRepoGallery();
+        if (reset) { markSelected(); savePrefs(); render(); }
+      });
+    }
+    d.appendChild(x);
+    return d;
+  }
+  function updateEditBar() {
+    const bar = $('galEditBar'); bar.hidden = !gal.editing;
+    $('galEditBtn').textContent = gal.editing ? 'Done editing' : 'Edit gallery';
+    if (!gal.editing) return;
+    const p = pendingChanges(), nRemoved = repoBackgrounds.filter(isRemoved).length;
+    const parts = [];
+    if (p.removed) parts.push(`${p.removed} removed`);
+    if (p.recat) parts.push(`${p.recat} moved to a new category`);
+    $('galEditInfo').textContent = parts.length
+      ? `Not saved yet: ${parts.join(', ')}.`
+      : 'Click × to remove a design, or pick a new category under it.';
+    $('galSaveBtn').disabled = !parts.length; $('galUndoBtn').disabled = !parts.length;
+    $('galShowRemovedBtn').hidden = !nRemoved;
+    $('galShowRemovedBtn').textContent = gal.showRemoved ? 'Hide removed' : `Show removed (${nRemoved})`;
+  }
   function buildRepoGallery() {
+    buildCategoryChips();
     const g = $('galRepo'); g.innerHTML = '';
     repoBackgrounds.forEach(item => {
+      if (isRemoved(item) && !(gal.editing && gal.showRemoved)) return;
+      if (gal.filter !== 'All' && catOf(item) !== gal.filter) return;
+      if (gal.editing) { g.appendChild(editThumb(item)); return; }
       const im = document.createElement('img'); im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
       g.appendChild(thumbButton(item, im, false));
     });
+    updateEditBar();
+    markSelected();
+  }
+  function setGalleryEditing(on) {
+    gal.editing = on; if (!on) gal.showRemoved = false;
+    buildRepoGallery();
+  }
+  function b64utf8(str) {
+    const bytes = new TextEncoder().encode(str); let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function utf8b64(b64) {
+    const bin = atob(b64.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  // Commits the removals and new categories to backgrounds.json (and deletes removed image files) in one commit.
+  async function saveGalleryToGitHub() {
+    const note = $('galSaveNote'), btn = $('galSaveBtn');
+    let token = '';
+    try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    if (!token) {
+      token = (prompt(`To save for everyone, paste a GitHub token that can edit ${GH.owner}/${GH.repo}.\n\n` +
+        'Make one at github.com → Settings → Developer settings → Fine-grained tokens, for this repository only, ' +
+        'with "Contents: Read and write". It is kept only in this browser.') || '').trim();
+      if (!token) return;
+    }
+    const api = (path, opts = {}) => fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, Object.assign({}, opts, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
+    })).then(async r => {
+      if (!r.ok) { const e = new Error(`GitHub said ${r.status}`); e.status = r.status; throw e; }
+      return r.json();
+    });
+    btn.disabled = true; note.textContent = 'Saving to GitHub…';
+    try {
+      const ref = await api(`/git/ref/heads/${GH.branch}`);
+      const head = ref.object.sha;
+      const commit = await api(`/git/commits/${head}`);
+      const current = await api(`/contents/${GH.json}?ref=${head}`);
+      const list = JSON.parse(utf8b64(current.content));
+      const keyOf = e => e.file || e.url;
+      const removed = new Set(gal.removed);
+      const kept = list.filter(e => !removed.has(keyOf(e)));
+      kept.forEach(e => { const c = gal.cats[keyOf(e)]; if (c) e.category = c; });
+      const stillUsed = new Set(kept.map(e => e.file).filter(Boolean));
+      const toDelete = [...new Set(list.filter(e => e.file && removed.has(e.file) && !stillUsed.has(e.file)).map(e => e.file))];
+      const tree = [{ path: GH.json, mode: '100644', type: 'blob', content: JSON.stringify(kept, null, 2) }]
+        .concat(toDelete.map(f => ({ path: 'backgrounds/' + f, mode: '100644', type: 'blob', sha: null })));
+      const newTree = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
+      const nRemoved = list.length - kept.length, nRecat = kept.filter(e => gal.cats[keyOf(e)]).length;
+      const msg = `Update gallery from Card Maker: ${nRemoved} removed, ${nRecat} recategorised`;
+      const newCommit = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [head] }) });
+      await api(`/git/refs/heads/${GH.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: newCommit.sha }) });
+      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+      // Show the saved state now; the browser keeps its copy until the live site catches up (about a minute).
+      repoBackgrounds = repoBackgrounds.filter(it => !isRemoved(it));
+      repoBackgrounds.forEach(it => { if (gal.cats[it.key]) it.category = gal.cats[it.key]; });
+      buildRepoGallery();
+      note.textContent = `Saved to GitHub (${nRemoved} removed, ${nRecat} recategorised). The live site updates for everyone in about a minute.`;
+    } catch (err) {
+      if (err.status === 401 || err.status === 403 || err.status === 404) {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+        note.textContent = `${err.message}: that token can't edit ${GH.owner}/${GH.repo}. Your changes are still kept in this browser; press Save to try another token.`;
+      } else {
+        note.textContent = `Could not save (${err.message}). Your changes are still kept in this browser.`;
+      }
+    } finally {
+      updateEditBar();
+    }
   }
   function buildUploadGallery() {
     const g = $('galUploads'); g.innerHTML = '';
@@ -1100,9 +1317,11 @@
       const data = await res.json();
       const list = Array.isArray(data) ? data : (data.backgrounds || []);
       repoBackgrounds = list.filter(e => e && (e.file || e.url)).map(e => ({
-        id: 'repo:' + (e.file || e.url), name: e.name || e.file || 'Background',
+        id: 'repo:' + (e.file || e.url), key: e.file || e.url, name: e.name || e.file || 'Background',
+        category: e.category || 'Other',
         src: e.url ? e.url : 'backgrounds/' + encodeURI(e.file)
       }));
+      pruneGal();
       note.textContent = repoBackgrounds.length ? '' : 'No images listed in backgrounds/backgrounds.json yet.';
     } catch (e) {
       repoBackgrounds = [];
@@ -1325,6 +1544,15 @@
     });
     $('fitBtn').addEventListener('click', fitText);
 
+    $('galEditBtn').addEventListener('click', () => setGalleryEditing(!gal.editing));
+    $('galDoneBtn').addEventListener('click', () => setGalleryEditing(false));
+    $('galShowRemovedBtn').addEventListener('click', () => { gal.showRemoved = !gal.showRemoved; buildRepoGallery(); });
+    $('galUndoBtn').addEventListener('click', () => {
+      if (!confirm('Undo all unsaved gallery changes in this browser?')) return;
+      gal.removed = []; gal.cats = {}; saveGal(); buildRepoGallery();
+    });
+    $('galSaveBtn').addEventListener('click', saveGalleryToGitHub);
+
     $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
     $('uploadInput').addEventListener('change', e => { handleUpload(e.target.files[0]); e.target.value = ''; });
 
@@ -1397,7 +1625,7 @@
   applyLayout();   // builds the size list, card tabs and built-in thumbnails, then renders
   Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
     cards.forEach(c => {
-      const ok = BUILTINS.some(b => b.id === c.bg) || repoBackgrounds.some(b => b.id === c.bg) || uploadBackgrounds.some(b => b.id === c.bg);
+      const ok = BUILTINS.some(b => b.id === c.bg) || repoBackgrounds.some(b => b.id === c.bg && !isRemoved(b)) || uploadBackgrounds.some(b => b.id === c.bg);
       if (!ok) c.bg = DEFAULTS.bg;
     });
     markSelected(); render();

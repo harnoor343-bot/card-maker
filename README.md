@@ -95,14 +95,17 @@ Some printers shrink or shift the page slightly even at 100%. To fix that:
 
 ```json
 [
-  { "file": "my-new-design.jpg", "name": "My new design" },
-  { "name": "Gulab Blush", "url": "https://cdn.shopify.com/.../gulab-card-bg-blush.jpg" }
+  { "file": "my-new-design.jpg", "name": "My new design", "category": "Birthday" },
+  { "name": "Gulab Blush", "url": "https://cdn.shopify.com/.../gulab-card-bg-blush.jpg", "category": "Gulab Co" }
 ]
 ```
 
 - `file` = the image's file name inside `backgrounds/`
 - `name` = what shows under the thumbnail
 - `url` (instead of `file`) = an image hosted somewhere else, such as Shopify Files
+- `category` = which category button it appears under (Birthday, Anniversary, Love,
+  Valentine's, Sorry, Mother's Day, Welcome, Holidays, Thank You, Gulab Co, Blank, Other —
+  or any new name, which gets its own button). You can also set it later in the app.
 
 Commit the change and refresh the app after about a minute.
 
@@ -110,6 +113,27 @@ The Gulab Co templates (Classic, Ivory, Blush, Peach, Lavender, Sage, Te Amo) cu
 load straight from the store's Shopify Files. To keep them in this repo instead, download
 each one from Shopify (*Content → Files*), upload them to `backgrounds/`, and change their
 `url` entries to `file` entries.
+
+## Sorting and removing gallery designs
+
+The category buttons above the **Gallery** (All, Birthday, Love, Mother's Day…) show only
+that category's designs. Each button shows how many designs it has, and the app remembers
+your last choice.
+
+To tidy the gallery, press **Edit gallery**:
+
+- **×** on a design removes it from the gallery.
+- The menu under each design changes its category (or **New category…** to make one).
+- **Show removed** lists what you removed, each with a **Restore** button.
+- **Undo changes** puts everything back the way it was.
+
+Changes apply in your browser straight away. **Save to GitHub** makes them permanent for
+everyone: it updates `backgrounds/backgrounds.json` and deletes the removed images from the
+`backgrounds` folder, all in one commit. The first time, it asks for a GitHub token: create
+one at github.com → Settings → Developer settings → **Fine-grained tokens**, give it access
+to this repository only, with **Contents: Read and write**. The token is kept only in that
+browser. The live site picks up the change after about a minute. (A deleted image can still
+be recovered from the repo's history on GitHub.)
 
 ## Built-in backgrounds
 

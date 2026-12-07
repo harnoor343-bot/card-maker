@@ -1,218 +1,272 @@
 [
   {
     "file": "blossom-gold-frame.jpg",
-    "name": "Blossom Gold Frame"
+    "name": "Blossom Gold Frame",
+    "category": "Blank"
   },
   {
     "name": "Gulab Classic",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg.jpg?v=1796091842"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg.jpg?v=1796091842",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Ivory",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-ivory.jpg?v=1796102906"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-ivory.jpg?v=1796102906",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Blush",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-blush.jpg?v=1796102906"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-blush.jpg?v=1796102906",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Peach",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-peach.jpg?v=1796102906"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-peach.jpg?v=1796102906",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Lavender",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-lavender.jpg?v=1796102906"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-lavender.jpg?v=1796102906",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Sage",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-sage.jpg?v=1796103073"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-sage.jpg?v=1796103073",
+    "category": "Gulab Co"
   },
   {
     "name": "Gulab Te Amo",
-    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-te-amo.jpg?v=1796103073"
+    "url": "https://cdn.shopify.com/s/files/1/0691/4057/8599/files/gulab-card-bg-te-amo.jpg?v=1796103073",
+    "category": "Love"
   },
   {
     "name": "I'm Sorry Babe",
-    "url": "https://tb-static.uber.com/prod/image-proc/processed_images/ff182ccc9d98b97a5a94990d7bf0c8da/b4665c191b34baf3d0e0fa45dfdd3d1d.jpeg"
+    "url": "https://tb-static.uber.com/prod/image-proc/processed_images/ff182ccc9d98b97a5a94990d7bf0c8da/b4665c191b34baf3d0e0fa45dfdd3d1d.jpeg",
+    "category": "Sorry"
   },
   {
     "name": "I Love You Heart",
-    "url": "https://tb-static.uber.com/prod/image-proc/processed_images/0390e267a0fd8bfa3a3f73cb3d930820/b4665c191b34baf3d0e0fa45dfdd3d1d.jpeg"
+    "url": "https://tb-static.uber.com/prod/image-proc/processed_images/0390e267a0fd8bfa3a3f73cb3d930820/b4665c191b34baf3d0e0fa45dfdd3d1d.jpeg",
+    "category": "Love"
   },
   {
     "file": "love-birds-anniversary.jpg",
-    "name": "Love Birds Anniversary"
+    "name": "Love Birds Anniversary",
+    "category": "Anniversary"
   },
   {
     "file": "blank-floral-corners.jpg",
-    "name": "Blank Floral Corners"
+    "name": "Blank Floral Corners",
+    "category": "Blank"
   },
   {
     "file": "pink-floral-border.jpg",
-    "name": "Pink Floral Border"
+    "name": "Pink Floral Border",
+    "category": "Blank"
   },
   {
     "file": "cherries-youre-the-sweetest.jpg",
-    "name": "Cherries – You're the Sweetest"
+    "name": "Cherries – You're the Sweetest",
+    "category": "Love"
   },
   {
     "file": "to-my-amazing-girlfriend.jpg",
-    "name": "To My Amazing Girlfriend"
+    "name": "To My Amazing Girlfriend",
+    "category": "Love"
   },
   {
     "file": "happy-girlfriend-day-bouquet.jpg",
-    "name": "Happy Girlfriend Day Bouquet"
+    "name": "Happy Girlfriend Day Bouquet",
+    "category": "Love"
   },
   {
     "file": "im-sorry-elephant.jpg",
-    "name": "I'm Sorry Elephant"
+    "name": "I'm Sorry Elephant",
+    "category": "Sorry"
   },
   {
     "file": "red-rose-i-love-you.jpg",
-    "name": "Red Rose I Love You"
+    "name": "Red Rose I Love You",
+    "category": "Love"
   },
   {
     "file": "i-love-you-red-hearts.jpg",
-    "name": "I Love You Red Hearts"
+    "name": "I Love You Red Hearts",
+    "category": "Love"
   },
   {
     "file": "mothers-day-pink-bow.jpg",
-    "name": "Mother's Day Pink Bow"
+    "name": "Mother's Day Pink Bow",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-tulips.jpg",
-    "name": "Mother's Day Tulips"
+    "name": "Mother's Day Tulips",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-purple.jpg",
-    "name": "Mother's Day Purple"
+    "name": "Mother's Day Purple",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-beige.jpg",
-    "name": "Mother's Day Beige"
+    "name": "Mother's Day Beige",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-best-mom.jpg",
-    "name": "Mother's Day Best Mom"
+    "name": "Mother's Day Best Mom",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-we-love-you.jpg",
-    "name": "Mother's Day We Love You"
+    "name": "Mother's Day We Love You",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-pink-watercolor.jpg",
-    "name": "Mother's Day Pink Watercolor"
+    "name": "Mother's Day Pink Watercolor",
+    "category": "Mother's Day"
   },
   {
     "file": "mothers-day-roses.jpg",
-    "name": "Mother's Day Roses"
+    "name": "Mother's Day Roses",
+    "category": "Mother's Day"
   },
   {
     "file": "welcome-to-canada-doodles.jpg",
-    "name": "Welcome to Canada Doodles"
+    "name": "Welcome to Canada Doodles",
+    "category": "Welcome"
   },
   {
     "file": "welcome-to-canada-flag.jpg",
-    "name": "Welcome to Canada Flag"
+    "name": "Welcome to Canada Flag",
+    "category": "Welcome"
   },
   {
     "file": "welcome-finally-in-canada.jpg",
-    "name": "Welcome – Finally in Canada"
+    "name": "Welcome – Finally in Canada",
+    "category": "Welcome"
   },
   {
     "file": "welcome-back.jpg",
-    "name": "Welcome Back"
+    "name": "Welcome Back",
+    "category": "Welcome"
   },
   {
     "file": "happy-anniversary-roses.jpg",
-    "name": "Happy Anniversary Roses"
+    "name": "Happy Anniversary Roses",
+    "category": "Anniversary"
   },
   {
     "file": "happy-anniversary-purple.jpg",
-    "name": "Happy Anniversary Purple"
+    "name": "Happy Anniversary Purple",
+    "category": "Anniversary"
   },
   {
     "file": "to-the-one-and-last.jpg",
-    "name": "To the One & Last"
+    "name": "To the One & Last",
+    "category": "Love"
   },
   {
     "file": "happy-birthday-floral.jpg",
-    "name": "Happy Birthday Floral"
+    "name": "Happy Birthday Floral",
+    "category": "Birthday"
   },
   {
     "file": "happy-birthday-love.jpg",
-    "name": "Happy Birthday Love"
+    "name": "Happy Birthday Love",
+    "category": "Birthday"
   },
   {
     "file": "happy-birthday-prettiest-woman.jpg",
-    "name": "Happy Birthday – Prettiest Woman"
+    "name": "Happy Birthday – Prettiest Woman",
+    "category": "Birthday"
   },
   {
     "file": "happy-birthday-bear.jpg",
-    "name": "Happy Birthday Bear"
+    "name": "Happy Birthday Bear",
+    "category": "Birthday"
   },
   {
     "file": "happy-birthday-husband.jpg",
-    "name": "Happy Birthday Husband"
+    "name": "Happy Birthday Husband",
+    "category": "Birthday"
   },
   {
     "file": "i-love-you-pink-heart.jpg",
-    "name": "I Love You Pink Heart"
+    "name": "I Love You Pink Heart",
+    "category": "Love"
   },
   {
     "file": "im-sorry-babe.jpg",
-    "name": "I'm Sorry Babe"
+    "name": "I'm Sorry Babe",
+    "category": "Sorry"
   },
   {
     "file": "im-sorry-pink.jpg",
-    "name": "I'm Sorry Pink"
+    "name": "I'm Sorry Pink",
+    "category": "Sorry"
   },
   {
     "file": "valentine-teddy-balloons.jpg",
-    "name": "Valentine Teddy Balloons"
+    "name": "Valentine Teddy Balloons",
+    "category": "Valentine's"
   },
   {
     "file": "valentine-pink-heart.jpg",
-    "name": "Valentine Pink Heart"
+    "name": "Valentine Pink Heart",
+    "category": "Valentine's"
   },
   {
     "file": "valentine-watercolor.jpg",
-    "name": "Valentine Watercolor"
+    "name": "Valentine Watercolor",
+    "category": "Valentine's"
   },
   {
     "file": "valentine-heart-pattern.jpg",
-    "name": "Valentine Heart Pattern"
+    "name": "Valentine Heart Pattern",
+    "category": "Valentine's"
   },
   {
     "file": "valentines-day-question.jpg",
-    "name": "Valentine's Day?"
+    "name": "Valentine's Day?",
+    "category": "Valentine's"
   },
   {
     "file": "happy-raksha-bandhan.jpg",
-    "name": "Happy Raksha Bandhan"
+    "name": "Happy Raksha Bandhan",
+    "category": "Holidays"
   },
   {
     "file": "merry-christmas-meri-jaan.jpg",
-    "name": "Merry Christmas Meri Jaan"
+    "name": "Merry Christmas Meri Jaan",
+    "category": "Holidays"
   },
   {
     "file": "blank-floral-corners-2.jpg",
-    "name": "Blank Floral Corners 2"
+    "name": "Blank Floral Corners 2",
+    "category": "Blank"
   },
   {
     "file": "blank-butterfly-pink.jpg",
-    "name": "Blank Butterfly Pink"
+    "name": "Blank Butterfly Pink",
+    "category": "Blank"
   },
   {
     "file": "blank-blue-floral-frame.jpg",
-    "name": "Blank Blue Floral Frame"
+    "name": "Blank Blue Floral Frame",
+    "category": "Blank"
   },
   {
     "file": "blank-pink-floral-frame.jpg",
-    "name": "Blank Pink Floral Frame"
+    "name": "Blank Pink Floral Frame",
+    "category": "Blank"
   },
   {
     "file": "blank-leaf-corners.jpg",
-    "name": "Blank Leaf Corners"
+    "name": "Blank Leaf Corners",
+    "category": "Blank"
   }
 ]
