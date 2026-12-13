@@ -113,38 +113,6 @@
     position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; cursor: pointer; padding: 0;
   }
-  .gal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .gal-head .gal-title { margin-bottom: 0; }
-  .gal-head { margin: 4px 0 8px; }
-  #galEditBtn.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .thumb .actions { display: flex; flex-direction: column; gap: 4px; margin-top: 3px; }
-  .thumb .actions select.cat { width: 100%; margin-top: 0; }
-  .thumb .remove {
-    border: 1px solid #d9a3ae; background: #fff4f6; color: #a02c46; border-radius: 6px;
-    font-size: 12px; font-weight: 600; padding: 4px 6px; cursor: pointer; white-space: nowrap; width: 100%;
-  }
-  .thumb .remove:hover { background: #a02c46; color: #fff; border-color: #a02c46; }
-  .linkbtn { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
-  .linkbtn:hover { text-decoration: underline; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-  .chip {
-    border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
-    padding: 5px 11px; font-size: 13px; cursor: pointer; line-height: 1.2;
-  }
-  .chip:hover { border-color: #cbbfb8; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .chip .count { opacity: .7; font-size: 11px; margin-left: 3px; }
-  .thumb.editing { cursor: default; }
-  .thumb.editing .img { cursor: pointer; }
-  .thumb.removed .img { opacity: .3; }
-  .thumb.removed span.name { text-decoration: line-through; }
-  .thumb select.cat { width: 100%; margin-top: 3px; font-size: 11px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  .thumb .restore {
-    position: absolute; top: 4px; right: 4px; border: 0; border-radius: 6px; padding: 2px 7px;
-    background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
-  }
-  .edit-bar { border: 1px solid var(--line); border-radius: 8px; background: #fbfaf9; padding: 8px 10px; margin-top: 8px; font-size: 13px; }
-  .edit-bar .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
   .emoji-block { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; margin-bottom: 8px; background: #fbfaf9; }
   .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 2px; }
@@ -186,6 +154,18 @@
   .sheet-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
   #sheetCanvas { width: 200px; height: 259px; background: #fff; box-shadow: 0 3px 14px rgba(0,0,0,.15); cursor: pointer; }
   .size-label { font-size: 12px; color: var(--muted); text-align: center; }
+  input[type=text].txt { width: 100%; padding: 8px; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .sync-chip {
+    border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px;
+    padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .sync-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #c9c0bb; }
+  .sync-chip[data-s="saved"] .dot { background: #3f8f5a; }
+  .sync-chip[data-s="saving"] .dot, .sync-chip[data-s="pending"] .dot { background: #d9a400; }
+  .sync-chip[data-s="offline"] .dot, .sync-chip[data-s="missing"] .dot { background: #c2410c; }
+  .sync-chip[data-s="saved"] { color: #2f6b44; }
+  .sync-chip[data-s="offline"], .sync-chip[data-s="missing"] { color: #9a3412; }
+  #syncSection summary .badge { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: auto; margin-right: 8px; }
 
   #printArea { display: none; }
 
@@ -218,6 +198,35 @@
   <aside class="controls">
     <h1>Card Maker</h1>
     <p class="sub">Prints on Letter paper with cut lines</p>
+
+    <details class="section" id="syncSection">
+      <summary>Sync across devices <span class="badge" id="syncBadge">Off</span></summary>
+      <div class="section-body">
+        <div id="syncOff">
+          <p class="note" style="margin-top:0">Auto-save your cards and settings online, so the same cards open on your phone, tablet or another computer.</p>
+          <button class="btn small primary" id="syncStart" type="button" style="margin-top:8px">Turn on sync</button>
+          <label class="field" for="syncJoinInput">Already on another device? Paste its sync link or code</label>
+          <div class="row">
+            <input type="text" class="txt" id="syncJoinInput" placeholder="Sync link or code" autocomplete="off">
+            <button class="btn small" id="syncJoin" type="button" style="flex:none">Connect</button>
+          </div>
+        </div>
+        <div id="syncOn" hidden>
+          <p class="note" style="margin-top:0">Everything you change auto-saves. Open the sync link once on each of your other devices.</p>
+          <label class="field" for="syncCode">Sync code</label>
+          <div class="row">
+            <input type="text" class="txt" id="syncCode" readonly>
+            <button class="btn small" id="syncCopy" type="button" style="flex:none">Copy link</button>
+          </div>
+          <p class="note">Keep this code private: anyone who has it can see your card messages.</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn small" id="syncNow" type="button">Sync now</button>
+            <button class="btn small" id="syncStop" type="button">Turn off on this device</button>
+          </div>
+        </div>
+        <p class="note" id="syncMsg" aria-live="polite"></p>
+      </div>
+    </details>
 
     <details class="section" open>
       <summary>Card size</summary>
@@ -268,21 +277,7 @@
       <div class="section-body">
         <div class="gal-title">Built-in</div>
         <div class="gallery" id="galBuiltin"></div>
-        <div class="gal-head">
-          <div class="gal-title">Gallery</div>
-          <button class="btn small" id="galEditBtn" type="button">✎ Remove / sort designs</button>
-        </div>
-        <div class="chips" id="galCats" role="group" aria-label="Gallery categories"></div>
-        <div class="edit-bar" id="galEditBar" hidden>
-          <div id="galEditInfo">Press Remove under a design to take it out, or pick a new category for it.</div>
-          <div class="row">
-            <button class="btn small primary" id="galSaveBtn" type="button">Save to GitHub</button>
-            <button class="btn small" id="galUndoBtn" type="button">Undo changes</button>
-            <button class="btn small" id="galShowRemovedBtn" type="button">Show removed</button>
-            <button class="btn small" id="galDoneBtn" type="button">Done</button>
-          </div>
-          <p class="note" id="galSaveNote">Changes apply in this browser straight away. “Save to GitHub” makes them permanent for everyone.</p>
-        </div>
+        <div class="gal-title">Gallery</div>
         <div class="gallery" id="galRepo"></div>
         <p class="note" id="repoNote"></p>
         <div class="gal-title">My uploads</div>
@@ -373,6 +368,7 @@
       <button class="btn primary" id="printBtn" type="button">Print (Letter)</button>
       <button class="btn" id="pdfBtn" type="button">Download PDF</button>
       <button class="btn" id="clearAll" type="button">Clear all messages</button>
+      <button class="sync-chip" id="syncChip" type="button" data-s="off" title="Sync across devices"><span class="dot"></span><span id="syncChipText">Sync off</span></button>
     </div>
     <div class="stage">
       <div class="card-col">
@@ -543,6 +539,7 @@
   const imageCache = new Map();  // id -> {img}
   const loading = new Set();
   let lastBox = null;            // text box of the active card (card px), for dragging
+  let galleriesReady = false;    // gallery list and uploads have loaded
 
   // ===================== Preferences =====================
   function loadPrefs() {
@@ -567,6 +564,7 @@
         sizeId: settings.sizeId, customW: settings.customW, customH: settings.customH, orient: settings.orient
       }));
     } catch (e) { /* ignore */ }
+    noteChange();   // auto-save the cards (and sync them, when sync is on)
   }
 
   // ===================== IndexedDB for uploaded backgrounds =====================
@@ -697,6 +695,8 @@
   function drawBackground(c, st) {
     const b = BUILTINS.find(x => x.id === st.bg);
     if (b) { b.draw(c); return; }
+    // e.g. a background uploaded on another device: show the default design here instead
+    if (galleriesReady && !srcFor(st.bg)) { BUILTINS.find(x => x.id === DEFAULTS.bg).draw(c); return; }
     c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
     const e = bgEntry(st.bg);
     if (!e) return;
@@ -1105,194 +1105,12 @@
       g.appendChild(thumbButton(item, small, false));
     });
   }
-  // ----- Gallery categories, editing and saving -----
-  const GH = { owner: 'harnoor343-bot', repo: 'card-maker', branch: 'main', json: 'backgrounds/backgrounds.json' };
-  const GAL_KEY = 'cardmaker.gallery.v1', TOKEN_KEY = 'cardmaker.ghtoken';
-  const CATEGORY_ORDER = ['Birthday', 'Anniversary', 'Love', "Valentine's", 'Sorry', "Mother's Day", 'Welcome',
-    'Holidays', 'Thank You', 'Gulab Co', 'Blank', 'Other'];
-  // removed: keys hidden in this browser; cats: key -> category chosen in this browser
-  const gal = { removed: [], cats: {}, filter: 'All', editing: false, showRemoved: false };
-  try { Object.assign(gal, JSON.parse(localStorage.getItem(GAL_KEY) || '{}'), { editing: false, showRemoved: false }); } catch (e) {}
-  function saveGal() {
-    try { localStorage.setItem(GAL_KEY, JSON.stringify({ removed: gal.removed, cats: gal.cats, filter: gal.filter })); } catch (e) {}
-  }
-  const isRemoved = item => gal.removed.includes(item.key);
-  const catOf = item => gal.cats[item.key] || item.category || 'Other';
-  function allCategories() {
-    const extra = [];
-    repoBackgrounds.forEach(it => { const c = catOf(it); if (!CATEGORY_ORDER.includes(c) && !extra.includes(c)) extra.push(c); });
-    return CATEGORY_ORDER.concat(extra.sort());
-  }
-  function pendingChanges() {
-    const removed = repoBackgrounds.filter(isRemoved).length;
-    const recat = repoBackgrounds.filter(it => !isRemoved(it) && gal.cats[it.key] && gal.cats[it.key] !== (it.category || 'Other')).length;
-    return { removed, recat };
-  }
-  // Drop local changes that the published backgrounds.json already contains
-  function pruneGal() {
-    const keys = new Set(repoBackgrounds.map(it => it.key));
-    gal.removed = gal.removed.filter(k => keys.has(k));
-    Object.keys(gal.cats).forEach(k => {
-      const it = repoBackgrounds.find(x => x.key === k);
-      if (!it || (it.category || 'Other') === gal.cats[k]) delete gal.cats[k];
-    });
-    saveGal();
-  }
-  function buildCategoryChips() {
-    const box = $('galCats'); box.innerHTML = '';
-    const pool = repoBackgrounds.filter(it => gal.showRemoved || !isRemoved(it));
-    const counts = {};
-    pool.forEach(it => { const c = catOf(it); counts[c] = (counts[c] || 0) + 1; });
-    const cats = allCategories().filter(c => counts[c]);
-    if (gal.filter !== 'All' && !counts[gal.filter]) gal.filter = 'All';
-    if (!pool.length) return;
-    [['All', pool.length]].concat(cats.map(c => [c, counts[c]])).forEach(([c, n]) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip' + (gal.filter === c ? ' on' : '');
-      b.setAttribute('aria-pressed', gal.filter === c ? 'true' : 'false');
-      b.innerHTML = '<span></span><span class="count"></span>';
-      b.firstChild.textContent = c; b.lastChild.textContent = n;
-      b.addEventListener('click', () => { gal.filter = c; saveGal(); buildRepoGallery(); });
-      box.appendChild(b);
-    });
-  }
-  function editThumb(item) {
-    const removed = isRemoved(item);
-    const d = document.createElement('div');
-    d.className = 'thumb editing' + (removed ? ' removed' : ''); d.dataset.id = item.id; d.title = item.name;
-    const im = document.createElement('img'); im.className = 'img'; im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
-    im.addEventListener('click', () => { if (!removed) selectBg(item.id); });
-    d.appendChild(im);
-    const s = document.createElement('span'); s.className = 'name'; s.textContent = item.name; d.appendChild(s);
-    const sel = document.createElement('select'); sel.className = 'cat'; sel.setAttribute('aria-label', `Category for ${item.name}`);
-    allCategories().forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; sel.appendChild(o); });
-    const add = document.createElement('option'); add.value = '__new'; add.textContent = 'New category…'; sel.appendChild(add);
-    sel.value = catOf(item); sel.disabled = removed;
-    sel.addEventListener('change', () => {
-      let c = sel.value;
-      if (c === '__new') {
-        c = (prompt('Name for the new category:') || '').trim();
-        if (!c) { sel.value = catOf(item); return; }
-      }
-      if (c === (item.category || 'Other')) delete gal.cats[item.key]; else gal.cats[item.key] = c;
-      saveGal(); buildRepoGallery();
-    });
-    const row = document.createElement('div'); row.className = 'actions';
-    row.appendChild(sel); d.appendChild(row);
-    const x = document.createElement('button'); x.type = 'button';
-    if (removed) {
-      x.className = 'remove'; x.textContent = 'Restore'; x.title = `Put "${item.name}" back`;
-      x.addEventListener('click', () => { gal.removed = gal.removed.filter(k => k !== item.key); saveGal(); buildRepoGallery(); });
-    } else {
-      x.className = 'remove'; x.textContent = 'Remove'; x.title = `Remove "${item.name}" from the gallery`;
-      x.setAttribute('aria-label', `Remove ${item.name}`);
-      x.addEventListener('click', () => {
-        gal.removed.push(item.key); saveGal();
-        let reset = false;
-        cards.forEach(c => { if (c.bg === item.id) { c.bg = DEFAULTS.bg; reset = true; } });
-        buildRepoGallery();
-        if (reset) { markSelected(); savePrefs(); render(); }
-      });
-    }
-    row.appendChild(x);
-    return d;
-  }
-  function updateEditBar() {
-    const bar = $('galEditBar'); bar.hidden = !gal.editing;
-    $('galEditBtn').textContent = gal.editing ? '✓ Done' : '✎ Remove / sort designs';
-    $('galEditBtn').classList.toggle('on', gal.editing);
-    if (!gal.editing) return;
-    const p = pendingChanges(), nRemoved = repoBackgrounds.filter(isRemoved).length;
-    const parts = [];
-    if (p.removed) parts.push(`${p.removed} removed`);
-    if (p.recat) parts.push(`${p.recat} moved to a new category`);
-    $('galEditInfo').textContent = parts.length
-      ? `Not saved yet: ${parts.join(', ')}.`
-      : 'Press Remove under a design to take it out, or pick a new category for it.';
-    $('galSaveBtn').disabled = !parts.length; $('galUndoBtn').disabled = !parts.length;
-    $('galShowRemovedBtn').hidden = !nRemoved;
-    $('galShowRemovedBtn').textContent = gal.showRemoved ? 'Hide removed' : `Show removed (${nRemoved})`;
-  }
   function buildRepoGallery() {
-    buildCategoryChips();
     const g = $('galRepo'); g.innerHTML = '';
     repoBackgrounds.forEach(item => {
-      if (isRemoved(item) && !(gal.editing && gal.showRemoved)) return;
-      if (gal.filter !== 'All' && catOf(item) !== gal.filter) return;
-      if (gal.editing) { g.appendChild(editThumb(item)); return; }
       const im = document.createElement('img'); im.loading = 'lazy'; im.alt = item.name; im.src = item.src;
       g.appendChild(thumbButton(item, im, false));
     });
-    updateEditBar();
-    markSelected();
-  }
-  function setGalleryEditing(on) {
-    gal.editing = on; if (!on) gal.showRemoved = false;
-    buildRepoGallery();
-  }
-  function b64utf8(str) {
-    const bytes = new TextEncoder().encode(str); let bin = '';
-    bytes.forEach(b => { bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
-  function utf8b64(b64) {
-    const bin = atob(b64.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-  // Commits the removals and new categories to backgrounds.json (and deletes removed image files) in one commit.
-  async function saveGalleryToGitHub() {
-    const note = $('galSaveNote'), btn = $('galSaveBtn');
-    let token = '';
-    try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
-    if (!token) {
-      token = (prompt(`To save for everyone, paste a GitHub token that can edit ${GH.owner}/${GH.repo}.\n\n` +
-        'Make one at github.com → Settings → Developer settings → Fine-grained tokens, for this repository only, ' +
-        'with "Contents: Read and write". It is kept only in this browser.') || '').trim();
-      if (!token) return;
-    }
-    const api = (path, opts = {}) => fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`, Object.assign({}, opts, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
-    })).then(async r => {
-      if (!r.ok) { const e = new Error(`GitHub said ${r.status}`); e.status = r.status; throw e; }
-      return r.json();
-    });
-    btn.disabled = true; note.textContent = 'Saving to GitHub…';
-    try {
-      const ref = await api(`/git/ref/heads/${GH.branch}`);
-      const head = ref.object.sha;
-      const commit = await api(`/git/commits/${head}`);
-      const current = await api(`/contents/${GH.json}?ref=${head}`);
-      const list = JSON.parse(utf8b64(current.content));
-      const keyOf = e => e.file || e.url;
-      const removed = new Set(gal.removed);
-      const kept = list.filter(e => !removed.has(keyOf(e)));
-      kept.forEach(e => { const c = gal.cats[keyOf(e)]; if (c) e.category = c; });
-      const stillUsed = new Set(kept.map(e => e.file).filter(Boolean));
-      const toDelete = [...new Set(list.filter(e => e.file && removed.has(e.file) && !stillUsed.has(e.file)).map(e => e.file))];
-      const tree = [{ path: GH.json, mode: '100644', type: 'blob', content: JSON.stringify(kept, null, 2) }]
-        .concat(toDelete.map(f => ({ path: 'backgrounds/' + f, mode: '100644', type: 'blob', sha: null })));
-      const newTree = await api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree }) });
-      const nRemoved = list.length - kept.length, nRecat = kept.filter(e => gal.cats[keyOf(e)]).length;
-      const msg = `Update gallery from Card Maker: ${nRemoved} removed, ${nRecat} recategorised`;
-      const newCommit = await api('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: newTree.sha, parents: [head] }) });
-      await api(`/git/refs/heads/${GH.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: newCommit.sha }) });
-      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
-      // Show the saved state now; the browser keeps its copy until the live site catches up (about a minute).
-      repoBackgrounds = repoBackgrounds.filter(it => !isRemoved(it));
-      repoBackgrounds.forEach(it => { if (gal.cats[it.key]) it.category = gal.cats[it.key]; });
-      buildRepoGallery();
-      note.textContent = `Saved to GitHub (${nRemoved} removed, ${nRecat} recategorised). The live site updates for everyone in about a minute.`;
-    } catch (err) {
-      if (err.status === 401 || err.status === 403 || err.status === 404) {
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-        note.textContent = `${err.message}: that token can't edit ${GH.owner}/${GH.repo}. Your changes are still kept in this browser; press Save to try another token.`;
-      } else {
-        note.textContent = `Could not save (${err.message}). Your changes are still kept in this browser.`;
-      }
-    } finally {
-      updateEditBar();
-    }
   }
   function buildUploadGallery() {
     const g = $('galUploads'); g.innerHTML = '';
@@ -1328,11 +1146,9 @@
       const data = await res.json();
       const list = Array.isArray(data) ? data : (data.backgrounds || []);
       repoBackgrounds = list.filter(e => e && (e.file || e.url)).map(e => ({
-        id: 'repo:' + (e.file || e.url), key: e.file || e.url, name: e.name || e.file || 'Background',
-        category: e.category || 'Other',
+        id: 'repo:' + (e.file || e.url), name: e.name || e.file || 'Background',
         src: e.url ? e.url : 'backgrounds/' + encodeURI(e.file)
       }));
-      pruneGal();
       note.textContent = repoBackgrounds.length ? '' : 'No images listed in backgrounds/backgrounds.json yet.';
     } catch (e) {
       repoBackgrounds = [];
@@ -1555,15 +1371,6 @@
     });
     $('fitBtn').addEventListener('click', fitText);
 
-    $('galEditBtn').addEventListener('click', () => setGalleryEditing(!gal.editing));
-    $('galDoneBtn').addEventListener('click', () => setGalleryEditing(false));
-    $('galShowRemovedBtn').addEventListener('click', () => { gal.showRemoved = !gal.showRemoved; buildRepoGallery(); });
-    $('galUndoBtn').addEventListener('click', () => {
-      if (!confirm('Undo all unsaved gallery changes in this browser?')) return;
-      gal.removed = []; gal.cats = {}; saveGal(); buildRepoGallery();
-    });
-    $('galSaveBtn').addEventListener('click', saveGalleryToGitHub);
-
     $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
     $('uploadInput').addEventListener('change', e => { handleUpload(e.target.files[0]); e.target.value = ''; });
 
@@ -1606,7 +1413,7 @@
       $('posXOut').textContent = Math.round(st.x) + '%'; $('posYOut').textContent = Math.round(st.y) + '%';
       render();
     });
-    const end = () => { drag = null; };
+    const end = () => { if (drag) savePrefs(); drag = null; };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
   }
   function syncCalStatus() {
@@ -1625,20 +1432,229 @@
     changed();
   }
 
+  // ===================== Auto-save & sync across devices =====================
+  // The cards and their settings are saved in this browser on every change. With sync on, the same
+  // data is also saved online (jsonblob.com) under a secret sync code, and other devices that use the
+  // code load it and check for changes every few seconds. Printer calibration stays per device.
+  const STATE_KEY = 'cardmaker.state.v1', SYNC_KEY = 'cardmaker.sync.v1', DEVICE_KEY = 'cardmaker.device.v1';
+  const SYNC_API = 'https://jsonblob.com/api/jsonBlob';
+  const SYNCED_SETTINGS = ['shared', 'sizeId', 'customW', 'customH', 'orient'];
+  const POLL_MS = 6000, SAVE_DELAY_MS = 1200;
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  const deviceId = lsGet(DEVICE_KEY) || (Math.random().toString(36).slice(2) + Date.now().toString(36));
+  lsSet(DEVICE_KEY, deviceId);
+
+  let syncId = null;          // secret sync code (jsonblob id)
+  let stateAt = 0;            // version (timestamp) of the cards shown on this device
+  let dirty = false;          // changes not yet saved online
+  let applying = false;       // true while loading saved/remote data (don't treat as an edit)
+  let pushing = false, pushAgain = false, saveTimer = null, lastEdit = 0;
+
+  function snapshot() {
+    const s = {};
+    SYNCED_SETTINGS.forEach(k => { s[k] = settings[k]; });
+    return { v: 1, updatedAt: stateAt, device: deviceId, settings: s, cards: cards.map(c => Object.assign({}, c)) };
+  }
+  function saveLocal() { lsSet(STATE_KEY, JSON.stringify(snapshot())); }
+  function applyState(st) {
+    if (!st || !Array.isArray(st.cards) || !st.cards.length) return false;
+    applying = true;
+    try {
+      SYNCED_SETTINGS.forEach(k => { if (st.settings && st.settings[k] !== undefined) settings[k] = st.settings[k]; });
+      cards.length = 0;
+      st.cards.forEach(c => cards.push(Object.assign({ text: '' }, DEFAULTS, c)));
+      stateAt = +st.updatedAt || 0;
+      applyLayout();
+    } finally { applying = false; }
+    saveLocal();
+    return true;
+  }
+  function noteChange() {
+    if (applying) return;
+    stateAt = Math.max(Date.now(), stateAt + 1);   // always newer than what this device last saw
+    lastEdit = Date.now();
+    saveLocal();
+    if (!syncId) return;
+    dirty = true;
+    setStatus('pending');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(push, SAVE_DELAY_MS);
+  }
+
+  function blobUrl(id) { return `${SYNC_API}/${encodeURIComponent(id)}`; }
+  async function push() {
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!syncId) return;
+    if (pushing) { pushAgain = true; return; }
+    pushing = true;
+    const snap = snapshot();
+    setStatus('saving');
+    try {
+      const r = await fetch(blobUrl(syncId), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(snap)
+      });
+      if (r.status === 404) { setStatus('missing'); return; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (snap.updatedAt === stateAt) dirty = false;
+      setStatus(dirty ? 'pending' : 'saved');
+    } catch (e) {
+      setStatus('offline');
+      saveTimer = setTimeout(push, 10000);       // keep trying
+    } finally {
+      pushing = false;
+      if (pushAgain) { pushAgain = false; push(); }
+    }
+  }
+  async function fetchRemote(id) {
+    const r = await fetch(blobUrl(id), { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+    if (r.status === 404) return { missing: true };
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return { data: await r.json() };
+  }
+  // Load changes made on another device. Never overwrites edits made here that aren't saved yet.
+  async function pull(force) {
+    if (!syncId || pushing || dirty) return;
+    if (!force && Date.now() - lastEdit < 4000) return;
+    try {
+      const res = await fetchRemote(syncId);
+      if (res.missing) { setStatus('missing'); return; }
+      if (dirty || pushing) return;               // the person edited while we were fetching
+      const st = res.data;
+      if (st && +st.updatedAt > stateAt) {
+        const activeBefore = active;
+        applyState(st);
+        if (activeBefore < SLOTS.length) selectCard(activeBefore);
+        setStatus('saved', st.device !== deviceId ? 'Loaded changes from another device.' : '');
+      } else if (st && +st.updatedAt < stateAt) {
+        dirty = true; push();                     // this device has newer cards (e.g. edited offline)
+      } else setStatus('saved');
+    } catch (e) { setStatus('offline'); }
+  }
+
+  let statusTime = '';
+  function setStatus(s, msg) {
+    const chip = $('syncChip'), txt = $('syncChipText'), badge = $('syncBadge');
+    if (s === 'saved') statusTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const label = {
+      off: 'Sync off', pending: 'Saving…', saving: 'Saving…',
+      saved: 'Synced ' + statusTime, offline: 'Offline – will retry', missing: 'Sync code not found'
+    }[s];
+    chip.dataset.s = s; txt.textContent = label;
+    badge.textContent = s === 'off' ? 'Off' : label;
+    if (msg !== undefined) $('syncMsg').textContent = msg;
+    if (s === 'missing') $('syncMsg').textContent = 'This sync code no longer exists online. Turn sync off and on again to make a new one.';
+  }
+  function showSyncUi() {
+    $('syncOff').hidden = !!syncId; $('syncOn').hidden = !syncId;
+    $('syncCode').value = syncId || '';
+    if (!syncId) setStatus('off');
+  }
+  const syncLink = id => `${location.origin}${location.pathname}#sync=${encodeURIComponent(id)}`;
+  function parseCode(text) {
+    const t = (text || '').trim();
+    const m = t.match(/[#&?]sync=([^&#\s]+)/);
+    const id = decodeURIComponent(m ? m[1] : t);
+    return /^[A-Za-z0-9-]{6,64}$/.test(id) ? id : null;
+  }
+
+  async function startSync() {
+    const btn = $('syncStart'); btn.disabled = true;
+    $('syncMsg').textContent = 'Turning on sync…';
+    try {
+      if (!stateAt) stateAt = Date.now();
+      const r = await fetch(SYNC_API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(snapshot())
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const id = r.headers.get('X-jsonblob') || (r.headers.get('Location') || '').split('/').pop();
+      if (!parseCode(id)) throw new Error('no id');
+      syncId = id; lsSet(SYNC_KEY, id); dirty = false;
+      showSyncUi(); setStatus('saved', 'Sync is on. Open the sync link on your other devices.');
+    } catch (e) {
+      $('syncMsg').textContent = 'Couldn’t turn on sync. Check your internet connection and try again.';
+    } finally { btn.disabled = false; }
+  }
+  async function joinSync(text) {
+    const id = parseCode(text);
+    if (!id) { $('syncMsg').textContent = 'That doesn’t look like a sync link or code.'; return; }
+    $('syncMsg').textContent = 'Connecting…';
+    try {
+      const res = await fetchRemote(id);
+      if (res.missing || !res.data || !Array.isArray(res.data.cards)) { $('syncMsg').textContent = 'No saved cards found for that code.'; return; }
+      syncId = id; lsSet(SYNC_KEY, id); dirty = false;
+      applyState(res.data);
+      showSyncUi(); setStatus('saved', 'Connected. This device now shows and saves the synced cards.');
+    } catch (e) {
+      $('syncMsg').textContent = 'Couldn’t connect. Check your internet connection and try again.';
+    }
+  }
+  function stopSync() {
+    if (!confirm('Turn off sync on this device? Your cards stay saved online and on your other devices.')) return;
+    syncId = null; lsSet(SYNC_KEY, null); dirty = false; clearTimeout(saveTimer);
+    showSyncUi(); $('syncMsg').textContent = 'Sync is off on this device.';
+  }
+
+  function wireSync() {
+    $('syncStart').addEventListener('click', startSync);
+    $('syncJoin').addEventListener('click', () => joinSync($('syncJoinInput').value));
+    $('syncJoinInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinSync($('syncJoinInput').value); });
+    $('syncStop').addEventListener('click', stopSync);
+    $('syncNow').addEventListener('click', () => { if (dirty) push(); else pull(true); });
+    $('syncCopy').addEventListener('click', async () => {
+      const link = syncLink(syncId);
+      try { await navigator.clipboard.writeText(link); $('syncMsg').textContent = 'Link copied. Open it on your other device.'; }
+      catch (e) { prompt('Copy this link and open it on your other device:', link); }
+    });
+    $('syncChip').addEventListener('click', () => {
+      const d = $('syncSection'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    // A sync link opened in a tab that already has the app open
+    window.addEventListener('hashchange', () => {
+      const id = parseCode(location.hash);
+      if (!/sync=/.test(location.hash)) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      if (id && id !== syncId) joinSync(id);
+    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(true); });
+    window.addEventListener('online', () => { if (dirty) push(); else pull(true); });
+    setInterval(() => { if (document.visibilityState === 'visible') pull(false); }, POLL_MS);
+    // Last-chance save when the page closes
+    window.addEventListener('pagehide', () => {
+      if (!syncId || !dirty) return;
+      try {
+        fetch(blobUrl(syncId), { method: 'PUT', keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(snapshot()) });
+      } catch (e) {}
+    });
+  }
+  function startupSync() {
+    // Restore this device's last cards
+    try { const local = JSON.parse(lsGet(STATE_KEY) || 'null'); if (local) applyState(local); } catch (e) {}
+    // A sync link opened on this device: connect to it (and keep the code out of the address bar)
+    const fromLink = parseCode(location.hash);
+    if (/sync=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    syncId = lsGet(SYNC_KEY);
+    showSyncUi();
+    if (fromLink && fromLink !== syncId) { joinSync(fromLink); return; }
+    if (syncId) { setStatus('saving'); pull(true); }
+  }
+
   // Hook for automated tests
-  window.CardMaker = { cards, settings, selectCard, selectBg, buildPrintArea, render, applyLayout,
+  window.CardMaker = { cards, settings, selectCard, selectBg, buildPrintArea, render, applyLayout, push, pull,
     layout: () => ({ CW, CH, W, H, SLOTS, COL_X, ROW_Y }) };
 
   // ===================== Start =====================
   loadPrefs();
   buildSwatches();
   wire();
+  wireSync();
   applyLayout();   // builds the size list, card tabs and built-in thumbnails, then renders
+  startupSync();   // restore saved cards, then load synced cards if sync is on
   Promise.all([loadRepoBackgrounds(), loadUploads()]).then(() => {
-    cards.forEach(c => {
-      const ok = BUILTINS.some(b => b.id === c.bg) || repoBackgrounds.some(b => b.id === c.bg && !isRemoved(b)) || uploadBackgrounds.some(b => b.id === c.bg);
-      if (!ok) c.bg = DEFAULTS.bg;
-    });
+    galleriesReady = true;     // unknown backgrounds now draw as the default design
     markSelected(); render();
   });
   if (document.fonts) document.fonts.ready.then(render);
