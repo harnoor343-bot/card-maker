@@ -42,26 +42,20 @@ browser.
 
 ## Auto-save and sync across devices
 
-The app saves your cards (messages, card size, backgrounds, fonts and layout) in the
-browser after every change, so they're still there when you come back.
-
-To have the same cards on several devices (computer, tablet, phone):
-
-1. Open **Sync across devices** at the top of the left panel and press **Turn on sync**.
-2. Press **Copy link** and open that link once on each other device (or paste the sync
-   code into "Already on another device?").
-3. From then on every change auto-saves online, and open devices pick up each other's
-   changes within a few seconds. The chip next to the Print button shows the status
-   ("Synced 4:10 PM", "Saving…", "Offline – will retry").
+The app saves your cards (messages, card size, backgrounds, fonts and layout) after every
+change. There is one shared copy online, so every device that opens the site — computer,
+tablet or phone — loads the same cards, and open devices update live when another one
+makes a change. No link or code is needed. The chip next to the Print button shows the
+status ("Synced 4:10 PM", "Saving…", "Offline – will retry").
 
 Notes:
 
-- The synced data is stored on jsonblob.com, a free service, under your secret sync code.
-  Anyone with the code can read the card messages, so keep it private. Data that isn't
-  used for a long time may be removed by the service.
+- The shared copy is stored in a Firebase Realtime Database (the `SYNC_DB` setting in
+  `index.html`). It is public: anyone who opens the site can see and change the cards in
+  progress.
 - Uploaded backgrounds and printer calibration stay on the device where they were set.
   A card that uses a background uploaded on another device shows the default design.
-- If two devices change the same cards at the same moment, the last change wins.
+- If two devices change the cards at the same moment, the last change wins.
 
 ## Printing and cutting
 

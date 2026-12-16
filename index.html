@@ -165,7 +165,6 @@
   .sync-chip[data-s="offline"] .dot, .sync-chip[data-s="missing"] .dot { background: #c2410c; }
   .sync-chip[data-s="saved"] { color: #2f6b44; }
   .sync-chip[data-s="offline"], .sync-chip[data-s="missing"] { color: #9a3412; }
-  #syncSection summary .badge { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: auto; margin-right: 8px; }
 
   #printArea { display: none; }
 
@@ -198,35 +197,6 @@
   <aside class="controls">
     <h1>Card Maker</h1>
     <p class="sub">Prints on Letter paper with cut lines</p>
-
-    <details class="section" id="syncSection">
-      <summary>Sync across devices <span class="badge" id="syncBadge">Off</span></summary>
-      <div class="section-body">
-        <div id="syncOff">
-          <p class="note" style="margin-top:0">Auto-save your cards and settings online, so the same cards open on your phone, tablet or another computer.</p>
-          <button class="btn small primary" id="syncStart" type="button" style="margin-top:8px">Turn on sync</button>
-          <label class="field" for="syncJoinInput">Already on another device? Paste its sync link or code</label>
-          <div class="row">
-            <input type="text" class="txt" id="syncJoinInput" placeholder="Sync link or code" autocomplete="off">
-            <button class="btn small" id="syncJoin" type="button" style="flex:none">Connect</button>
-          </div>
-        </div>
-        <div id="syncOn" hidden>
-          <p class="note" style="margin-top:0">Everything you change auto-saves. Open the sync link once on each of your other devices.</p>
-          <label class="field" for="syncCode">Sync code</label>
-          <div class="row">
-            <input type="text" class="txt" id="syncCode" readonly>
-            <button class="btn small" id="syncCopy" type="button" style="flex:none">Copy link</button>
-          </div>
-          <p class="note">Keep this code private: anyone who has it can see your card messages.</p>
-          <div class="row" style="margin-top:8px">
-            <button class="btn small" id="syncNow" type="button">Sync now</button>
-            <button class="btn small" id="syncStop" type="button">Turn off on this device</button>
-          </div>
-        </div>
-        <p class="note" id="syncMsg" aria-live="polite"></p>
-      </div>
-    </details>
 
     <details class="section" open>
       <summary>Card size</summary>
@@ -368,7 +338,7 @@
       <button class="btn primary" id="printBtn" type="button">Print (Letter)</button>
       <button class="btn" id="pdfBtn" type="button">Download PDF</button>
       <button class="btn" id="clearAll" type="button">Clear all messages</button>
-      <button class="sync-chip" id="syncChip" type="button" data-s="off" title="Sync across devices"><span class="dot"></span><span id="syncChipText">Sync off</span></button>
+      <button class="sync-chip" id="syncChip" type="button" data-s="off" title="Your cards save automatically and appear on every device that opens this page"><span class="dot"></span><span id="syncChipText">Saved on this device</span></button>
     </div>
     <div class="stage">
       <div class="card-col">
@@ -1432,23 +1402,25 @@
     changed();
   }
 
-  // ===================== Auto-save & sync across devices =====================
-  // The cards and their settings are saved in this browser on every change. With sync on, the same
-  // data is also saved online (jsonblob.com) under a secret sync code, and other devices that use the
-  // code load it and check for changes every few seconds. Printer calibration stays per device.
-  const STATE_KEY = 'cardmaker.state.v1', SYNC_KEY = 'cardmaker.sync.v1', DEVICE_KEY = 'cardmaker.device.v1';
-  const SYNC_API = 'https://jsonblob.com/api/jsonBlob';
+  // ===================== Auto-save & shared sync (Firebase Realtime Database) =====================
+  // The cards and their settings save in this browser on every change and, when SYNC_DB is set,
+  // to one shared online copy that every device opening this page loads and keeps up to date live.
+  // Printer calibration and uploaded backgrounds stay on each device.
+  const SYNC_DB = 'https://card-maker-5e73f-default-rtdb.firebaseio.com';   // Firebase project card-maker-5e73f
+  const SYNC_PATH = '/cardmaker/state.json';
+  const STATE_KEY = 'cardmaker.state.v1', DEVICE_KEY = 'cardmaker.device.v1';
   const SYNCED_SETTINGS = ['shared', 'sizeId', 'customW', 'customH', 'orient'];
-  const POLL_MS = 6000, SAVE_DELAY_MS = 1200;
+  const POLL_MS = 20000, SAVE_DELAY_MS = 1000;
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   const deviceId = lsGet(DEVICE_KEY) || (Math.random().toString(36).slice(2) + Date.now().toString(36));
   lsSet(DEVICE_KEY, deviceId);
+  const syncOn = () => !!SYNC_DB && location.protocol !== 'file:';
+  const syncUrl = () => SYNC_DB.replace(/\/+$/, '') + SYNC_PATH;
 
-  let syncId = null;          // secret sync code (jsonblob id)
   let stateAt = 0;            // version (timestamp) of the cards shown on this device
   let dirty = false;          // changes not yet saved online
-  let applying = false;       // true while loading saved/remote data (don't treat as an edit)
+  let applying = false;       // true while loading saved/remote data (not an edit)
   let pushing = false, pushAgain = false, saveTimer = null, lastEdit = 0;
 
   function snapshot() {
@@ -1459,13 +1431,15 @@
   function saveLocal() { lsSet(STATE_KEY, JSON.stringify(snapshot())); }
   function applyState(st) {
     if (!st || !Array.isArray(st.cards) || !st.cards.length) return false;
+    const activeBefore = active;
     applying = true;
     try {
       SYNCED_SETTINGS.forEach(k => { if (st.settings && st.settings[k] !== undefined) settings[k] = st.settings[k]; });
       cards.length = 0;
-      st.cards.forEach(c => cards.push(Object.assign({ text: '' }, DEFAULTS, c)));
+      st.cards.forEach(c => cards.push(Object.assign({ text: '' }, DEFAULTS, c || {})));
       stateAt = +st.updatedAt || 0;
       applyLayout();
+      if (activeBefore < SLOTS.length && activeBefore !== active) selectCard(activeBefore);
     } finally { applying = false; }
     saveLocal();
     return true;
@@ -1475,30 +1449,25 @@
     stateAt = Math.max(Date.now(), stateAt + 1);   // always newer than what this device last saw
     lastEdit = Date.now();
     saveLocal();
-    if (!syncId) return;
+    if (!syncOn()) { setStatus('local'); return; }
     dirty = true;
-    setStatus('pending');
+    setStatus('saving');
     clearTimeout(saveTimer);
     saveTimer = setTimeout(push, SAVE_DELAY_MS);
   }
 
-  function blobUrl(id) { return `${SYNC_API}/${encodeURIComponent(id)}`; }
   async function push() {
     clearTimeout(saveTimer); saveTimer = null;
-    if (!syncId) return;
+    if (!syncOn()) return;
     if (pushing) { pushAgain = true; return; }
     pushing = true;
     const snap = snapshot();
     setStatus('saving');
     try {
-      const r = await fetch(blobUrl(syncId), {
-        method: 'PUT', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(snap)
-      });
-      if (r.status === 404) { setStatus('missing'); return; }
+      const r = await fetch(syncUrl(), { method: 'PUT', body: JSON.stringify(snap) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       if (snap.updatedAt === stateAt) dirty = false;
-      setStatus(dirty ? 'pending' : 'saved');
+      setStatus(dirty ? 'saving' : 'saved');
     } catch (e) {
       setStatus('offline');
       saveTimer = setTimeout(push, 10000);       // keep trying
@@ -1507,139 +1476,72 @@
       if (pushAgain) { pushAgain = false; push(); }
     }
   }
-  async function fetchRemote(id) {
-    const r = await fetch(blobUrl(id), { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
-    if (r.status === 404) return { missing: true };
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return { data: await r.json() };
+  // Use the online copy if it is newer; never overwrite edits made here that aren't saved yet.
+  function receive(st, fromLive) {
+    if (dirty || pushing) return;
+    if (!fromLive && Date.now() - lastEdit < 3000) return;
+    if (!st) { if (stateAt) { dirty = true; push(); } else setStatus('saved'); return; }   // nothing online yet
+    if (+st.updatedAt > stateAt) {
+      applyState(st);
+      setStatus('saved', st.device !== deviceId);
+    } else if (+st.updatedAt < stateAt) { dirty = true; push(); }       // ours is newer (e.g. edited offline)
+    else setStatus('saved');
   }
-  // Load changes made on another device. Never overwrites edits made here that aren't saved yet.
-  async function pull(force) {
-    if (!syncId || pushing || dirty) return;
-    if (!force && Date.now() - lastEdit < 4000) return;
+  async function pull() {
+    if (!syncOn() || pushing || dirty) return;
     try {
-      const res = await fetchRemote(syncId);
-      if (res.missing) { setStatus('missing'); return; }
-      if (dirty || pushing) return;               // the person edited while we were fetching
-      const st = res.data;
-      if (st && +st.updatedAt > stateAt) {
-        const activeBefore = active;
-        applyState(st);
-        if (activeBefore < SLOTS.length) selectCard(activeBefore);
-        setStatus('saved', st.device !== deviceId ? 'Loaded changes from another device.' : '');
-      } else if (st && +st.updatedAt < stateAt) {
-        dirty = true; push();                     // this device has newer cards (e.g. edited offline)
-      } else setStatus('saved');
+      const r = await fetch(syncUrl(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      receive(await r.json(), false);
     } catch (e) { setStatus('offline'); }
+  }
+  // Live updates: the database streams every change to open pages (and we also check every 20 s)
+  let stream = null;
+  function openStream() {
+    if (!syncOn() || !window.EventSource || stream) return;
+    stream = new EventSource(syncUrl());
+    stream.addEventListener('put', ev => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.path === '/') receive(msg.data, true);
+        else pull();                                // partial change: fetch the whole copy
+      } catch (e) {}
+    });
+    stream.addEventListener('patch', () => pull());
   }
 
   let statusTime = '';
-  function setStatus(s, msg) {
-    const chip = $('syncChip'), txt = $('syncChipText'), badge = $('syncBadge');
+  function setStatus(s, fromOther) {
+    const chip = $('syncChip'), txt = $('syncChipText');
     if (s === 'saved') statusTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const label = {
-      off: 'Sync off', pending: 'Saving…', saving: 'Saving…',
-      saved: 'Synced ' + statusTime, offline: 'Offline – will retry', missing: 'Sync code not found'
+      local: 'Saved on this device', saving: 'Saving…',
+      saved: (fromOther ? 'Updated from another device ' : 'Synced ') + statusTime,
+      offline: 'Offline – will retry'
     }[s];
-    chip.dataset.s = s; txt.textContent = label;
-    badge.textContent = s === 'off' ? 'Off' : label;
-    if (msg !== undefined) $('syncMsg').textContent = msg;
-    if (s === 'missing') $('syncMsg').textContent = 'This sync code no longer exists online. Turn sync off and on again to make a new one.';
-  }
-  function showSyncUi() {
-    $('syncOff').hidden = !!syncId; $('syncOn').hidden = !syncId;
-    $('syncCode').value = syncId || '';
-    if (!syncId) setStatus('off');
-  }
-  const syncLink = id => `${location.origin}${location.pathname}#sync=${encodeURIComponent(id)}`;
-  function parseCode(text) {
-    const t = (text || '').trim();
-    const m = t.match(/[#&?]sync=([^&#\s]+)/);
-    const id = decodeURIComponent(m ? m[1] : t);
-    return /^[A-Za-z0-9-]{6,64}$/.test(id) ? id : null;
-  }
-
-  async function startSync() {
-    const btn = $('syncStart'); btn.disabled = true;
-    $('syncMsg').textContent = 'Turning on sync…';
-    try {
-      if (!stateAt) stateAt = Date.now();
-      const r = await fetch(SYNC_API, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(snapshot())
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const id = r.headers.get('X-jsonblob') || (r.headers.get('Location') || '').split('/').pop();
-      if (!parseCode(id)) throw new Error('no id');
-      syncId = id; lsSet(SYNC_KEY, id); dirty = false;
-      showSyncUi(); setStatus('saved', 'Sync is on. Open the sync link on your other devices.');
-    } catch (e) {
-      $('syncMsg').textContent = 'Couldn’t turn on sync. Check your internet connection and try again.';
-    } finally { btn.disabled = false; }
-  }
-  async function joinSync(text) {
-    const id = parseCode(text);
-    if (!id) { $('syncMsg').textContent = 'That doesn’t look like a sync link or code.'; return; }
-    $('syncMsg').textContent = 'Connecting…';
-    try {
-      const res = await fetchRemote(id);
-      if (res.missing || !res.data || !Array.isArray(res.data.cards)) { $('syncMsg').textContent = 'No saved cards found for that code.'; return; }
-      syncId = id; lsSet(SYNC_KEY, id); dirty = false;
-      applyState(res.data);
-      showSyncUi(); setStatus('saved', 'Connected. This device now shows and saves the synced cards.');
-    } catch (e) {
-      $('syncMsg').textContent = 'Couldn’t connect. Check your internet connection and try again.';
-    }
-  }
-  function stopSync() {
-    if (!confirm('Turn off sync on this device? Your cards stay saved online and on your other devices.')) return;
-    syncId = null; lsSet(SYNC_KEY, null); dirty = false; clearTimeout(saveTimer);
-    showSyncUi(); $('syncMsg').textContent = 'Sync is off on this device.';
+    chip.dataset.s = s === 'local' ? 'saved' : s;
+    txt.textContent = label;
   }
 
   function wireSync() {
-    $('syncStart').addEventListener('click', startSync);
-    $('syncJoin').addEventListener('click', () => joinSync($('syncJoinInput').value));
-    $('syncJoinInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinSync($('syncJoinInput').value); });
-    $('syncStop').addEventListener('click', stopSync);
-    $('syncNow').addEventListener('click', () => { if (dirty) push(); else pull(true); });
-    $('syncCopy').addEventListener('click', async () => {
-      const link = syncLink(syncId);
-      try { await navigator.clipboard.writeText(link); $('syncMsg').textContent = 'Link copied. Open it on your other device.'; }
-      catch (e) { prompt('Copy this link and open it on your other device:', link); }
-    });
-    $('syncChip').addEventListener('click', () => {
-      const d = $('syncSection'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    // A sync link opened in a tab that already has the app open
-    window.addEventListener('hashchange', () => {
-      const id = parseCode(location.hash);
-      if (!/sync=/.test(location.hash)) return;
-      history.replaceState(null, '', location.pathname + location.search);
-      if (id && id !== syncId) joinSync(id);
-    });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(true); });
-    window.addEventListener('online', () => { if (dirty) push(); else pull(true); });
-    setInterval(() => { if (document.visibilityState === 'visible') pull(false); }, POLL_MS);
+    $('syncChip').addEventListener('click', () => { if (dirty) push(); else pull(); });
+    if (!syncOn()) return;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+    window.addEventListener('online', () => { if (dirty) push(); else pull(); });
+    setInterval(() => { if (document.visibilityState === 'visible') pull(); }, POLL_MS);
     // Last-chance save when the page closes
     window.addEventListener('pagehide', () => {
-      if (!syncId || !dirty) return;
-      try {
-        fetch(blobUrl(syncId), { method: 'PUT', keepalive: true,
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(snapshot()) });
-      } catch (e) {}
+      if (!dirty) return;
+      try { fetch(syncUrl(), { method: 'PUT', keepalive: true, body: JSON.stringify(snapshot()) }); } catch (e) {}
     });
   }
   function startupSync() {
-    // Restore this device's last cards
     try { const local = JSON.parse(lsGet(STATE_KEY) || 'null'); if (local) applyState(local); } catch (e) {}
-    // A sync link opened on this device: connect to it (and keep the code out of the address bar)
-    const fromLink = parseCode(location.hash);
-    if (/sync=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
-    syncId = lsGet(SYNC_KEY);
-    showSyncUi();
-    if (fromLink && fromLink !== syncId) { joinSync(fromLink); return; }
-    if (syncId) { setStatus('saving'); pull(true); }
+    setStatus('local');
+    if (!syncOn()) return;
+    setStatus('saving');
+    pull();
+    openStream();
   }
 
   // Hook for automated tests
